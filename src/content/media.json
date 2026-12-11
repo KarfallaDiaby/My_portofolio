@@ -1,0 +1,561 @@
+{
+ "veru": [
+  {
+   "src": "work/veru/01.webp",
+   "thumb": "work/veru/01-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Couverture du brand book Veru : l’infrastructure de confiance du commerce numérique"
+  },
+  {
+   "src": "work/veru/02.webp",
+   "thumb": "work/veru/02-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Le symbole : une coche et une boîte en un seul signe"
+  },
+  {
+   "src": "work/veru/03.webp",
+   "thumb": "work/veru/03-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Construction du symbole dans une grille de 7 × 7"
+  },
+  {
+   "src": "work/veru/04.webp",
+   "thumb": "work/veru/04-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Trois versions, un seul dessin"
+  },
+  {
+   "src": "work/veru/05.webp",
+   "thumb": "work/veru/05-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Le fond décide de la version"
+  },
+  {
+   "src": "work/veru/06.webp",
+   "thumb": "work/veru/06-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Le sceau « Verified for you by Veru »"
+  },
+  {
+   "src": "work/veru/07.webp",
+   "thumb": "work/veru/07-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Palette : bleu Veru, marine, lime, aqua, glacier, gris"
+  },
+  {
+   "src": "work/veru/08.webp",
+   "thumb": "work/veru/08-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "La lisibilité se mesure : contrastes vérifiés"
+  },
+  {
+   "src": "work/veru/09.webp",
+   "thumb": "work/veru/09-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Typographies Chakra Petch et Barlow"
+  },
+  {
+   "src": "work/veru/10.webp",
+   "thumb": "work/veru/10-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Le motif plein et le motif filaire"
+  },
+  {
+   "src": "work/veru/11.webp",
+   "thumb": "work/veru/11-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Une icône, trois découpes"
+  },
+  {
+   "src": "work/veru/12.webp",
+   "thumb": "work/veru/12-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Direction photo : la personne sort du cadre"
+  },
+  {
+   "src": "work/veru/13.webp",
+   "thumb": "work/veru/13-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Icône d’application sur l’écran d’accueil"
+  },
+  {
+   "src": "work/veru/14.webp",
+   "thumb": "work/veru/14-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Application sur les objets"
+  },
+  {
+   "src": "work/veru/15.webp",
+   "thumb": "work/veru/15-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Papeterie"
+  },
+  {
+   "src": "work/veru/16.webp",
+   "thumb": "work/veru/16-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Réseaux sociaux"
+  },
+  {
+   "src": "work/veru/17.webp",
+   "thumb": "work/veru/17-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Colis et sceau"
+  },
+  {
+   "src": "work/veru/18.webp",
+   "thumb": "work/veru/18-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Signature de fin du brand book"
+  }
+ ],
+ "zalama": [
+  {
+   "src": "work/zalama/01.webp",
+   "thumb": "work/zalama/01-thumb.webp",
+   "w": 2000,
+   "h": 1250,
+   "alt": "Logo ZaLaMa sur son bleu"
+  },
+  {
+   "src": "work/zalama/02.webp",
+   "thumb": "work/zalama/02-thumb.webp",
+   "w": 1024,
+   "h": 1024,
+   "alt": "Icône de l’application ZaLaMa"
+  },
+  {
+   "src": "work/zalama/03.webp",
+   "thumb": "work/zalama/03-thumb.webp",
+   "w": 1460,
+   "h": 2000,
+   "alt": "Audit d’identité : une seule identité pour l’application, le portail partenaire et l’administration"
+  }
+ ],
+ "andy": [
+  {
+   "src": "work/andy/01.webp",
+   "thumb": "work/andy/01-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Couverture du brand book d’Andy, réalisateur"
+  },
+  {
+   "src": "work/andy/02.webp",
+   "thumb": "work/andy/02-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "« Less, but better » : la philosophie d’Andy"
+  },
+  {
+   "src": "work/andy/03.webp",
+   "thumb": "work/andy/03-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Trois mots, une signature : contraste, mouvement, lumière"
+  },
+  {
+   "src": "work/andy/04.webp",
+   "thumb": "work/andy/04-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "L’étoile à quatre branches : le long bras horizontal, c’est le mouvement"
+  },
+  {
+   "src": "work/andy/05.webp",
+   "thumb": "work/andy/05-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Le wordmark, en italique"
+  },
+  {
+   "src": "work/andy/06.webp",
+   "thumb": "work/andy/06-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "La signature circulaire « Directed by Andy »"
+  },
+  {
+   "src": "work/andy/07.webp",
+   "thumb": "work/andy/07-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Palette : noir, blanc, deux gris et un rouge signal"
+  },
+  {
+   "src": "work/andy/08.webp",
+   "thumb": "work/andy/08-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Typographie de titrage GT Sectra Display"
+  },
+  {
+   "src": "work/andy/09.webp",
+   "thumb": "work/andy/09-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Langage visuel"
+  },
+  {
+   "src": "work/andy/10.webp",
+   "thumb": "work/andy/10-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Grain, lumière et repères de cadrage"
+  },
+  {
+   "src": "work/andy/11.webp",
+   "thumb": "work/andy/11-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Titres de films et carton de fin"
+  },
+  {
+   "src": "work/andy/12.webp",
+   "thumb": "work/andy/12-thumb.webp",
+   "w": 2000,
+   "h": 1125,
+   "alt": "Kit réseaux : annoncer un clip"
+  },
+  {
+   "src": "work/andy/13.webp",
+   "thumb": "work/andy/13-thumb.webp",
+   "w": 1080,
+   "h": 1350,
+   "alt": "Post « Out now », format feed"
+  },
+  {
+   "src": "work/andy/14.webp",
+   "thumb": "work/andy/14-thumb.webp",
+   "w": 1080,
+   "h": 1350,
+   "alt": "Post « Coming soon », format feed"
+  },
+  {
+   "src": "work/andy/15.webp",
+   "thumb": "work/andy/15-thumb.webp",
+   "w": 1080,
+   "h": 1350,
+   "alt": "Post coulisses, en noir et blanc"
+  }
+ ],
+ "bem-conakry": [
+  {
+   "src": "work/bem-conakry/01.webp",
+   "thumb": "work/bem-conakry/01-thumb.webp",
+   "w": 2000,
+   "h": 1947,
+   "alt": "BEM Conakry, campagne Rentrée 2026 : social media et print"
+  },
+  {
+   "src": "work/bem-conakry/02.webp",
+   "thumb": "work/bem-conakry/02-thumb.webp",
+   "w": 2000,
+   "h": 1659,
+   "alt": "Contexte de la campagne"
+  },
+  {
+   "src": "work/bem-conakry/03.webp",
+   "thumb": "work/bem-conakry/03-thumb.webp",
+   "w": 1419,
+   "h": 2000,
+   "alt": "Une charte, une boîte à outils"
+  },
+  {
+   "src": "work/bem-conakry/04.webp",
+   "thumb": "work/bem-conakry/04-thumb.webp",
+   "w": 2000,
+   "h": 1967,
+   "alt": "Série Master 2"
+  },
+  {
+   "src": "work/bem-conakry/05.webp",
+   "thumb": "work/bem-conakry/05-thumb.webp",
+   "w": 2000,
+   "h": 1429,
+   "alt": "Les visuels dans le fil des réseaux"
+  },
+  {
+   "src": "work/bem-conakry/06.webp",
+   "thumb": "work/bem-conakry/06-thumb.webp",
+   "w": 1993,
+   "h": 2000,
+   "alt": "Carrousel Master of Science"
+  },
+  {
+   "src": "work/bem-conakry/07.webp",
+   "thumb": "work/bem-conakry/07-thumb.webp",
+   "w": 1993,
+   "h": 2000,
+   "alt": "Carrousel MAGE"
+  },
+  {
+   "src": "work/bem-conakry/08.webp",
+   "thumb": "work/bem-conakry/08-thumb.webp",
+   "w": 1489,
+   "h": 2000,
+   "alt": "Itérations"
+  },
+  {
+   "src": "work/bem-conakry/09.webp",
+   "thumb": "work/bem-conakry/09-thumb.webp",
+   "w": 1823,
+   "h": 2000,
+   "alt": "Journée portes ouvertes : process"
+  },
+  {
+   "src": "work/bem-conakry/10.webp",
+   "thumb": "work/bem-conakry/10-thumb.webp",
+   "w": 2000,
+   "h": 1514,
+   "alt": "Journée portes ouvertes : print"
+  },
+  {
+   "src": "work/bem-conakry/11.webp",
+   "thumb": "work/bem-conakry/11-thumb.webp",
+   "w": 2000,
+   "h": 1947,
+   "alt": "Carrousel Droit"
+  },
+  {
+   "src": "work/bem-conakry/12.webp",
+   "thumb": "work/bem-conakry/12-thumb.webp",
+   "w": 1873,
+   "h": 2000,
+   "alt": "Communauté"
+  },
+  {
+   "src": "work/bem-conakry/13.webp",
+   "thumb": "work/bem-conakry/13-thumb.webp",
+   "w": 2000,
+   "h": 947,
+   "alt": "Recrutement"
+  },
+  {
+   "src": "work/bem-conakry/14.webp",
+   "thumb": "work/bem-conakry/14-thumb.webp",
+   "w": 1442,
+   "h": 2000,
+   "alt": "Carte de visite et papeterie"
+  },
+  {
+   "src": "work/bem-conakry/15.webp",
+   "thumb": "work/bem-conakry/15-thumb.webp",
+   "w": 1758,
+   "h": 2000,
+   "alt": "Dossier de candidature"
+  },
+  {
+   "src": "work/bem-conakry/16.webp",
+   "thumb": "work/bem-conakry/16-thumb.webp",
+   "w": 2000,
+   "h": 1686,
+   "alt": "Mur d’images de la campagne"
+  },
+  {
+   "src": "work/bem-conakry/17.webp",
+   "thumb": "work/bem-conakry/17-thumb.webp",
+   "w": 2000,
+   "h": 1053,
+   "alt": "Merci"
+  }
+ ],
+ "souffle-vital": [
+  {
+   "src": "work/souffle-vital/01.webp",
+   "thumb": "work/souffle-vital/01-thumb.webp",
+   "w": 2000,
+   "h": 1333,
+   "alt": "Enseigne Souffle Vital en façade"
+  },
+  {
+   "src": "work/souffle-vital/02.webp",
+   "thumb": "work/souffle-vital/02-thumb.webp",
+   "w": 2000,
+   "h": 1709,
+   "alt": "Logo Souffle Vital, version verticale"
+  },
+  {
+   "src": "work/souffle-vital/03.webp",
+   "thumb": "work/souffle-vital/03-thumb.webp",
+   "w": 2000,
+   "h": 1333,
+   "alt": "Logo en volume dans une salle de réunion"
+  },
+  {
+   "src": "work/souffle-vital/04.webp",
+   "thumb": "work/souffle-vital/04-thumb.webp",
+   "w": 1975,
+   "h": 2000,
+   "alt": "Le symbole Souffle Vital"
+  },
+  {
+   "src": "work/souffle-vital/05.webp",
+   "thumb": "work/souffle-vital/05-thumb.webp",
+   "w": 2000,
+   "h": 1333,
+   "alt": "Icône d’application Souffle Vital"
+  },
+  {
+   "src": "work/souffle-vital/06.webp",
+   "thumb": "work/souffle-vital/06-thumb.webp",
+   "w": 2000,
+   "h": 672,
+   "alt": "Logo Souffle Vital, version horizontale"
+  }
+ ],
+ "dinimba-donnuts": [
+  {
+   "src": "work/dinimba-donnuts/01.webp",
+   "thumb": "work/dinimba-donnuts/01-thumb.webp",
+   "w": 2000,
+   "h": 1500,
+   "alt": "Gobelet Dinimba Donnuts"
+  },
+  {
+   "src": "work/dinimba-donnuts/02.webp",
+   "thumb": "work/dinimba-donnuts/02-thumb.webp",
+   "w": 2000,
+   "h": 1500,
+   "alt": "Sticker rond Dinimba Donnuts"
+  },
+  {
+   "src": "work/dinimba-donnuts/03.webp",
+   "thumb": "work/dinimba-donnuts/03-thumb.webp",
+   "w": 2000,
+   "h": 2000,
+   "alt": "Badge, couleurs et typographie Chocolate"
+  },
+  {
+   "src": "work/dinimba-donnuts/04.webp",
+   "thumb": "work/dinimba-donnuts/04-thumb.webp",
+   "w": 2000,
+   "h": 2000,
+   "alt": "Recherches typographiques Dinimba"
+  },
+  {
+   "src": "work/dinimba-donnuts/05.webp",
+   "thumb": "work/dinimba-donnuts/05-thumb.webp",
+   "w": 1414,
+   "h": 2000,
+   "alt": "Planche d’impression des stickers"
+  }
+ ],
+ "ahmana": [
+  {
+   "src": "work/ahmana/01.webp",
+   "thumb": "work/ahmana/01-thumb.webp",
+   "w": 2000,
+   "h": 623,
+   "alt": "Logo AHMANA Multiservice"
+  },
+  {
+   "src": "work/ahmana/02.webp",
+   "thumb": "work/ahmana/02-thumb.webp",
+   "w": 2000,
+   "h": 1311,
+   "alt": "Philosophie : la coupe d’un tronc d’arbre et une étoile en forme de A"
+  },
+  {
+   "src": "work/ahmana/03.webp",
+   "thumb": "work/ahmana/03-thumb.webp",
+   "w": 2000,
+   "h": 748,
+   "alt": "Couleurs et motif"
+  },
+  {
+   "src": "work/ahmana/04.webp",
+   "thumb": "work/ahmana/04-thumb.webp",
+   "w": 2000,
+   "h": 780,
+   "alt": "Typographies Momo Trust et Satoshi"
+  },
+  {
+   "src": "work/ahmana/05.webp",
+   "thumb": "work/ahmana/05-thumb.webp",
+   "w": 2000,
+   "h": 1529,
+   "alt": "Applications : store, application, t-shirt, gobelet"
+  },
+  {
+   "src": "work/ahmana/06.webp",
+   "thumb": "work/ahmana/06-thumb.webp",
+   "w": 2000,
+   "h": 1248,
+   "alt": "Merchandising : sac"
+  }
+ ],
+ "diamila-market": [
+  {
+   "src": "work/diamila-market/01.webp",
+   "thumb": "work/diamila-market/01-thumb.webp",
+   "w": 2000,
+   "h": 1023,
+   "alt": "Logo Diamila Market"
+  },
+  {
+   "src": "work/diamila-market/02.webp",
+   "thumb": "work/diamila-market/02-thumb.webp",
+   "w": 2000,
+   "h": 1249,
+   "alt": "Philosophie : un panier moderne, une calebasse et des ailes"
+  },
+  {
+   "src": "work/diamila-market/03.webp",
+   "thumb": "work/diamila-market/03-thumb.webp",
+   "w": 2000,
+   "h": 1812,
+   "alt": "Couleurs, motif et typographies Makalo et Satoshi"
+  },
+  {
+   "src": "work/diamila-market/04.webp",
+   "thumb": "work/diamila-market/04-thumb.webp",
+   "w": 2000,
+   "h": 1035,
+   "alt": "Merchandising : sac"
+  }
+ ],
+ "58prod": [
+  {
+   "src": "work/58prod/01.webp",
+   "thumb": "work/58prod/01-thumb.webp",
+   "w": 2000,
+   "h": 2000,
+   "alt": "Présentation du logo 58Prod"
+  }
+ ],
+ "empire-events": [
+  {
+   "src": "work/empire-events/01.webp",
+   "thumb": "work/empire-events/01-thumb.webp",
+   "w": 2000,
+   "h": 664,
+   "alt": "Logo Empire Events, version horizontale"
+  },
+  {
+   "src": "work/empire-events/02.webp",
+   "thumb": "work/empire-events/02-thumb.webp",
+   "w": 2000,
+   "h": 663,
+   "alt": "Logo Empire Events, version inversée"
+  }
+ ]
+}

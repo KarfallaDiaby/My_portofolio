@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, statSync, renameSync, rmSync 
 import { join, extname } from 'node:path'
 
 const OUT = 'out'
-const P = 'https://kardi-asset.invalid'
+const P = 'https://kd-asset.invalid'
 const DIR = 'assets'
 const walk = d => readdirSync(d).flatMap(f => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]))
 let n = 0

@@ -8,7 +8,7 @@ const config: NextConfig = {
   output: 'export',
   images: { unoptimized: true },
   reactStrictMode: true,
-  ...(preview ? { assetPrefix: 'https://kardi-asset.invalid' } : {}),
+  ...(preview ? { assetPrefix: 'https://kd-asset.invalid' } : {}),
 }
 
 export default config

@@ -1,20 +1,32 @@
-import Experience from '@/experience/Experience'
-import { FULL_NAME, TAGLINE, CITY } from '@/content/brand'
-import { TRACKS } from '@/content/tracks'
+import { Header } from '@/ui/Header'
+import { Hero } from '@/ui/Hero'
+import { About, Contact, Footer, Index, Interfaces, Selected, Soon } from '@/ui/Sections'
+import { CaseOverlay } from '@/ui/CaseOverlay'
+import { Cursor } from '@/ui/Cursor'
+import { Site } from '@/ui/Site'
 
 export default function Page() {
   return (
-    <main>
-      <Experience />
-      {/* readable, indexable copy of the content for search engines and screen readers */}
-      <div className="sr">
-        <h1>{FULL_NAME}</h1>
-        <p>{TAGLINE} {CITY}.</p>
-        <h2>Face A</h2>
-        <ul>{TRACKS.a.map(t => <li key={t.id}>{t.title} : {t.kind}</li>)}</ul>
-        <h2>Face B</h2>
-        <ul>{TRACKS.b.map(t => <li key={t.id}>{t.title} : {t.kind}</li>)}</ul>
-      </div>
-    </main>
+    <>
+      <a className="skip" href="#selection">
+        Aller aux projets
+      </a>
+      <Header />
+      <main>
+        <Hero />
+        <div className="sheet">
+          <About />
+          <Selected />
+          <Index />
+          <Interfaces />
+          <Soon />
+          <Contact />
+        </div>
+      </main>
+      <Footer />
+      <CaseOverlay />
+      <Cursor />
+      <Site />
+    </>
   )
 }
