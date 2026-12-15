@@ -15,6 +15,12 @@ export interface Project {
   palette: { name?: string; hex: string }[]
   /** index (in media) of the cover image */
   cover: number
+  /**
+   * The card of the project on the column: landscape 16:9, 1600 × 900 px (a brand book
+   * slide). Without it, the column shows the cover: cropped to 16:9 when it is close to it,
+   * whole on the colour of the identity otherwise.
+   */
+  card?: Media
   /** background of the cover frame, taken from the identity */
   tone: string
   featured?: boolean

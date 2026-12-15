@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { bySlug, PROJECTS, type Media, type Project } from '@/content/projects'
 import { lockScroll } from '@/lib/scroll'
 import { sound } from '@/lib/sound'
+import { world } from '@/gl/state'
 import { Frame } from './Frame'
 
 const PREFIX = '#projet/'
@@ -64,6 +65,9 @@ export function CaseOverlay() {
 
   useEffect(() => {
     lockScroll(shown)
+    // the page is covered: the 3D world can rest (once the panel has finished opening)
+    const rest = shown ? setTimeout(() => (world.paused = true), 1000) : undefined
+    if (!shown) world.paused = false
     if (shown) {
       sound.swoosh()
       closeBtn.current?.focus({ preventScroll: true })
@@ -71,6 +75,7 @@ export function CaseOverlay() {
       opener.current.focus({ preventScroll: true })
       opener.current = null
     }
+    return () => clearTimeout(rest)
   }, [shown])
 
   const close = useCallback(() => {
@@ -123,13 +128,27 @@ export function CaseOverlay() {
             </div>
 
             <header className="case__head wrap">
-              <p className="label">{project.disciplines.join(' · ')}</p>
               <h2 className="case__title">{project.title}</h2>
               <p className="case__sum">{project.summary}</p>
             </header>
 
             <div className="wrap">
               <Frame media={project.media[project.cover]} tone={project.tone} eager sizes="100vw" className="case__cover" />
+            </div>
+
+            <div className="case__gallery wrap">
+              {rows(project.media.filter((_, k) => k !== project.cover)).map((row, k) => (
+                <div key={k} className={`case__row case__row--${row.length}`}>
+                  {row.map(m => (
+                    <Frame
+                      key={m.src}
+                      media={m}
+                      tone={project.tone}
+                      sizes={row.length === 2 ? '(min-width: 900px) 46vw, 100vw' : '100vw'}
+                    />
+                  ))}
+                </div>
+              ))}
             </div>
 
             <div className="case__body wrap">
@@ -175,22 +194,6 @@ export function CaseOverlay() {
               </div>
             </div>
 
-            <div className="case__gallery wrap">
-              {rows(project.media.filter((_, k) => k !== project.cover)).map((row, k) => (
-                <div key={k} className={`case__row case__row--${row.length}`}>
-                  {row.map(m => (
-                    <Frame
-                      key={m.src}
-                      media={m}
-                      tone={project.tone}
-                      sizes={row.length === 2 ? '(min-width: 900px) 46vw, 100vw' : '100vw'}
-                      label={`Fig. ${pad(project.media.indexOf(m) + 1)} — ${m.alt}`}
-                    />
-                  ))}
-                </div>
-              ))}
-            </div>
-
             <a
               className="case__next"
               href={`#projet/${next.slug}`}
@@ -202,9 +205,8 @@ export function CaseOverlay() {
                 syncRef.current()
               }}
             >
-              <span className="label">Projet suivant</span>
+              <span className="label">Suivant</span>
               <span className="case__next-title">{next.title}</span>
-              <span className="mono">{next.summary}</span>
             </a>
           </article>
         )}

@@ -6,30 +6,15 @@ import { lockScroll, scrollTo } from '@/lib/scroll'
 import { KDMark } from './KDMark'
 
 const LINKS = [
-  { href: '#selection', label: 'Travaux' },
-  { href: '#identites', label: 'Identités' },
+  { href: '#apropos', label: 'À propos' },
+  { href: '#travaux', label: 'Travaux' },
   { href: '#interfaces', label: 'Interfaces' },
   { href: '#contact', label: 'Contact' },
 ]
 
 export function Header() {
   const on = useSoundOn()
-  const [dark, setDark] = useState(false)
   const [menu, setMenu] = useState(false)
-
-  // the header turns light over dark sections
-  useEffect(() => {
-    const zones = new Set<Element>()
-    const io = new IntersectionObserver(
-      entries => {
-        for (const e of entries) e.isIntersecting ? zones.add(e.target) : zones.delete(e.target)
-        setDark(zones.size > 0)
-      },
-      { rootMargin: '0px 0px -94% 0px' },
-    )
-    document.querySelectorAll('[data-theme="dark"]').forEach(el => io.observe(el))
-    return () => io.disconnect()
-  }, [])
 
   useEffect(() => {
     lockScroll(menu)
@@ -46,14 +31,15 @@ export function Header() {
   }
 
   return (
-    <header className={`hd ${dark ? 'hd--dark' : ''} ${menu ? 'hd--menu' : ''}`}>
+    <header className={`hd ${menu ? 'hd--menu' : ''}`}>
       <a className="hd__brand" href="#top" onClick={go('#top')} aria-label={`${NAME}, haut de page`}>
         <KDMark size={26} />
         <span className="hd__name">{NAME}</span>
       </a>
       <nav className="hd__nav" aria-label="Sections">
-        {LINKS.map(l => (
+        {LINKS.map((l, i) => (
           <a key={l.href} href={l.href} onClick={go(l.href)}>
+            <span className="hd__n">0{i + 1}</span>
             {l.label}
           </a>
         ))}

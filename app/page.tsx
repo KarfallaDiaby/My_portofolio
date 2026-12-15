@@ -1,6 +1,10 @@
+import { Backdrop } from '@/ui/Backdrop'
+import { Intro } from '@/ui/Intro'
 import { Header } from '@/ui/Header'
 import { Hero } from '@/ui/Hero'
-import { About, Contact, Footer, Index, Interfaces, Selected, Soon } from '@/ui/Sections'
+import { Work } from '@/ui/Work'
+import { About, Contact, Footer, Interfaces, Soon } from '@/ui/Sections'
+import { Hud } from '@/ui/Hud'
 import { CaseOverlay } from '@/ui/CaseOverlay'
 import { Cursor } from '@/ui/Cursor'
 import { Site } from '@/ui/Site'
@@ -8,24 +12,24 @@ import { Site } from '@/ui/Site'
 export default function Page() {
   return (
     <>
-      <a className="skip" href="#selection">
+      <a className="skip" href="#travaux">
         Aller aux projets
       </a>
+      <Backdrop />
       <Header />
       <main>
         <Hero />
-        <div className="sheet">
-          <About />
-          <Selected />
-          <Index />
-          <Interfaces />
-          <Soon />
-          <Contact />
-        </div>
+        <About />
+        <Work />
+        <Interfaces />
+        <Soon />
+        <Contact />
       </main>
       <Footer />
+      <Hud />
       <CaseOverlay />
       <Cursor />
+      <Intro />
       <Site />
     </>
   )

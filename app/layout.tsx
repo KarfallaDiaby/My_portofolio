@@ -12,7 +12,7 @@ const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 
 const icon =
   'data:image/svg+xml,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 ${KD_VIEWBOX + 240} ${KD_VIEWBOX + 240}"><rect x="-120" y="-120" width="${KD_VIEWBOX + 240}" height="${KD_VIEWBOX + 240}" rx="360" fill="#121212"/><path d="${KD_SET}" fill="${KD_BLUE}"/><path d="${KD_PRO}" fill="#fff"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 ${KD_VIEWBOX + 240} ${KD_VIEWBOX + 240}"><rect x="-120" y="-120" width="${KD_VIEWBOX + 240}" height="${KD_VIEWBOX + 240}" rx="360" fill="#0b0b0c"/><path d="${KD_SET}" fill="${KD_BLUE}"/><path d="${KD_PRO}" fill="#efede8"/></svg>`,
   )
 
 export const metadata: Metadata = {
@@ -28,7 +28,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#efece5',
+  themeColor: '#0b0b0c',
+  colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
 }

@@ -1,17 +1,21 @@
 'use client'
-import { useEffect, useRef } from 'react'
-import { startScroll, scrollTo } from '@/lib/scroll'
+import { useEffect } from 'react'
+import { finePointer, reducedMotion } from '@/lib/env'
+import { onTick, scroll, scrollTo, startScroll } from '@/lib/scroll'
 import { sound } from '@/lib/sound'
+import { world } from '@/gl/state'
 
-/** Page-wide behaviour: smooth scroll, reveals, in-page links, the ruler. */
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
+
+/**
+ * Page-wide behaviour: smooth scroll, reveals, in-page links, and what the page tells
+ * the 3D world (which state to show, where the pointer is, a press).
+ */
 export function Site() {
-  const ruler = useRef<HTMLDivElement>(null)
-  const marker = useRef<HTMLSpanElement>(null)
-  const value = useRef<HTMLSpanElement>(null)
-
   useEffect(() => {
     sound.init()
     startScroll()
+    const reduced = reducedMotion()
 
     // reveal blocks as they enter the screen
     const io = new IntersectionObserver(
@@ -39,32 +43,88 @@ export function Site() {
     }
     document.addEventListener('click', click)
 
-    // the ruler on the right edge shows how far down the page you are
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight
-      const p = max > 0 ? window.scrollY / max : 0
-      if (marker.current && ruler.current) {
-        const travel = ruler.current.clientHeight - marker.current.offsetHeight
-        marker.current.style.transform = `translate3d(0, ${(p * travel).toFixed(1)}px, 0)`
-      }
-      if (value.current) value.current.textContent = String(Math.round(p * 100)).padStart(3, '0')
+    // each section says which state of the world it wants (data-scene)
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'))
+    let marks: { top: number; v: number }[] = []
+    const measure = () => {
+      const y = window.scrollY
+      marks = sections.map(el => ({ top: el.getBoundingClientRect().top + y, v: Number(el.dataset.scene) || 0 }))
     }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(document.body)
+    window.addEventListener('resize', measure)
+
+    const title = document.querySelector<HTMLElement>('.hero__title')
+    const stretch = finePointer() && !reduced
+    let lastV = ''
+
+    const off = onTick(() => {
+      if (!marks.length) return
+      // a section takes over when its top is near the top of the screen; the change
+      // starts as soon as it enters the screen from below
+      const vh = scroll.vh
+      const probe = scroll.y + vh * 0.2
+      let i = 0
+      while (i < marks.length - 1 && marks[i + 1].top <= probe) i++
+      let v = marks[i].v
+      const next = marks[i + 1]
+      if (next && next.v !== v) v += (next.v - v) * clamp((scroll.y + vh - next.top) / (vh * 0.8), 0, 1)
+      world.scene = v
+      // the protractor turns a little while the index goes by
+      const dial = marks.find(m => m.v === 3)
+      world.dial = dial ? clamp(((scroll.y + vh * 0.5 - dial.top) / vh) * 0.05, -0.06, 0.2) : 0
+      // the title stretches with the speed of the scroll
+      if (stretch && title) {
+        const s = clamp(scroll.vel / 40, -1, 1).toFixed(2)
+        if (s !== lastV) {
+          title.style.setProperty('--v', s)
+          lastV = s
+        }
+      }
+    })
+
+    // the pointer, for the trail and the field around it; a press sends a ring
+    const move = (e: PointerEvent) => {
+      world.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
+      world.pointer.y = -((e.clientY / window.innerHeight) * 2 - 1)
+      world.pointer.on = true
+    }
+    const leave = () => {
+      world.pointer.on = false
+    }
+    const up = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') leave()
+    }
+    const down = (e: PointerEvent) => {
+      move(e)
+      if ((e.target as Element).closest?.('a, button, input, textarea, select, label, [role="button"], .case')) return
+      world.pulse.x = world.pointer.x
+      world.pulse.y = world.pointer.y
+      world.pulse.t = performance.now() / 1000
+      if (window.scrollY < scroll.vh * 0.8) sound.clack(0.45)
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerdown', down, { passive: true })
+    window.addEventListener('pointerup', up, { passive: true })
+    window.addEventListener('pointercancel', leave, { passive: true })
+    document.documentElement.addEventListener('pointerleave', leave)
+    window.addEventListener('blur', leave)
+
     return () => {
       io.disconnect()
+      ro.disconnect()
+      off()
       document.removeEventListener('click', click)
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', leave)
+      document.documentElement.removeEventListener('pointerleave', leave)
+      window.removeEventListener('blur', leave)
     }
   }, [])
 
-  return (
-    <div className="ruler" aria-hidden ref={ruler}>
-      <span ref={marker} className="ruler__marker">
-        <span ref={value} className="ruler__value mono">
-          000
-        </span>
-      </span>
-    </div>
-  )
+  return null
 }
