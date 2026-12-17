@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { finePointer, reducedMotion } from '@/lib/env'
-import { sound } from '@/lib/sound'
 
 /**
  * Follows the mouse over the work: a label on project cards ([data-cursor]),
@@ -48,7 +47,6 @@ export function Cursor() {
         img.current!.src = preview
         el.style.setProperty('--tone', t.getAttribute('data-tone') || '#ddd')
         el.className = 'cursor cursor--preview is-on'
-        sound.tick()
       } else {
         label.current!.textContent = t.getAttribute('data-cursor')
         el.className = 'cursor cursor--label is-on'

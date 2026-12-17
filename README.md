@@ -20,7 +20,8 @@ npm run typecheck
 - three.js et React Three Fiber, avec des shaders GLSL écrits pour le site (`src/gl/shaders.ts`)
 - postprocessing pour le halo (bloom) et l’aberration chromatique, sur ordinateur seulement
 - Lenis pour le défilement, piloté par une seule boucle d’animation avec le rendu 3D (`src/lib/scroll.ts`)
-- Web Audio pour quelques sons d’interface, coupés par défaut (bouton « Son »)
+- Web Audio pour tout le son, synthétisé sans fichier : une nappe qui change avec les états du monde, l’air du défilement, des instruments accordés (`src/lib/sound.ts`). Choix à l’entrée, coupé par défaut
+- Polices : Mona Sans, Imbue et Fragment Mono (licence OFL), servies par `next/font`
 
 Aucun fichier 3D, aucune vidéo, aucune texture n’est téléchargé : tout part des deux tracés vectoriels du logo.
 

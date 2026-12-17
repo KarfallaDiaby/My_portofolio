@@ -236,3 +236,64 @@ Retour de Karfalla : les cartes doivent être en paysage (c’était le sens de 
 - **Caméra** : trajectoires courbes entre les scènes, ressorts amortis, roulis dans les virages, focale qui s’ouvre avec la vitesse, orbite légère à la souris.
 - **Un piège évité** : les grosses perles qui frôlaient l’objectif couvraient jusqu’à 64 px chacune et faisaient tomber la colonne à 12 images par seconde. Elles sont maintenant plafonnées et s’effacent avant l’objectif. Et le réglage automatique de qualité prenait les premières secondes (compilation des shaders) pour une machine lente : il attend désormais, ignore ces images figées et demande deux mesures lentes de suite.
 - **Mesures en production** sur l’ordinateur de Karfalla : ≈ 53 images par seconde à l’accueil et ≈ 51 dans la colonne en rendu ordinateur, à pleine résolution ; 60 en rendu téléphone.
+
+---
+
+## 12. Le son et la typographie, d’après Unseen Studio
+
+Demande de Karfalla : retravailler les sons d’après une seconde référence, https://unseen.co/, et changer la typographie (« épurée, élégante, rare ; ni IA, ni manuscrite »).
+
+### Unseen, démonté
+
+- **Ambiance.** Une architecture rose pâle et surréaliste posée dans l’eau, des arches, une lumière douce. Tout est lent. Le titre mêle deux polices sur une même ligne : « Creating the » en Didot italique fin, « unexpected » en grotesque.
+- **Typographie.** Deux familles, quatre fichiers, 96 Ko : **Neue Montreal** (Pangram Pangram) en Regular presque partout, et **Saol Display** (Schick Toikka) Light et Light Italic pour les accents. La hiérarchie passe par la taille : très gros titres, micro-étiquettes en capitales de 7 à 10 px, presque jamais de gras. Les deux polices sont payantes.
+- **Le son.** Un seul fichier audio de 81 s (950 Ko), découpé en 12 sons avec la bibliothèque Howler. Mesures faites sur le fichier :
+
+| Son | Durée | Caractère | Crête |
+| --- | --- | --- | --- |
+| Nappe (`backing`) | 30,7 s en boucle | Rien au-dessus de 2 kHz, accord la mineur / fa majeur 7, pulsation lente (≈ 68 bpm), large en stéréo | −8,6 dB |
+| Survol (`hover`) | 0,5 s | Une note pure vers 1,35 kHz, éteinte en 30 ms | −27,8 dB |
+| Clic | 0,5 s | Brillant (3,6 kHz), très court | −29,7 dB |
+| Cliquet (`ratchet`) | 62 ms | Un tic mécanique très aigu (9,7 kHz) sur les liens de navigation | −27 dB |
+| Menu, contact (`swoosh`) | 1 à 4,5 s | Des montées graves (pic à 43 Hz), attaque lente de 0,5 à 1 s | −11 à −15 dB |
+| Projets (`new_water`) | 2,5 s | Une phrase grave et large, dans la tonalité de la nappe | −21 dB |
+
+Principes retenus :
+1. **Une nappe musicale porte l’ambiance**, chaude et filtrée.
+2. **Les sons d’interface sont à peine perceptibles** : environ 20 dB sous la nappe. On les sent plus qu’on ne les entend.
+3. **Les transitions se sentent dans le corps** : montées graves et lentes, pas de souffle aigu.
+4. **Tout est dans la même tonalité.**
+5. **Le son change de pièce** : en entrant dans les projets, la musique ralentit à 70 % (elle descend d’environ six demi-tons) en 4 s.
+6. **Politesse** : le visiteur choisit à l’entrée (« Enter » / « Enter without audio »), un bouton global coupe tout, silence quand l’onglet est caché, pas de survol sonore sur tactile.
+
+### Appliqué au portfolio
+
+- **Même principes, autre matière.** Unseen joue de l’eau et de la pierre ; ici, ce sont les instruments de Karfalla : graduations qui cliquettent, acrylique qu’on tape, notes de verre, feuille qui glisse. Les chiffres et règles sont dans `DIRECTION.md` (« Le son : la nuit d’atelier »).
+- **Rien à télécharger** : tout est synthétisé (0 Ko contre 950 Ko).
+- **Mesures du mixage** (sur la sortie du site) : nappe en crête vers −12 à −15 dB ; survol −33,5 dB, cliquet de la colonne −38 dB, cadran −31 dB (environ 19 à 24 dB sous la nappe, comme la référence). Ouverture d’une fiche −15 dB, au niveau de la nappe. Le clic et la pression sur le dessin ont été baissés d’environ 8 dB après la première mesure.
+- **Entrée** : même question que la référence, en deux mots (« Entrer », « Sans le son »), sans bloquer personne.
+
+### Typographie
+
+- Spécimen comparé sur fond nuit avec les vrais textes : Mona Sans seule, Archivo élargie, Host Grotesk + Imbue, Host Grotesk + Newsreader. Retenu : **Mona Sans + Imbue + Fragment Mono** (détails dans `DIRECTION.md`).
+- L’idée vient du titre lui-même : « tracées à l’équerre » en grotesque (la technique), « feeling » en Didot (l’émotion).
+- Poids : 152 Ko de polices en production, contre 171 Ko avant (Anybody, Geist, Geist Mono).
+- **Si un jour le budget le permet** : Neue Montreal (Pangram Pangram) ou une grotesque sur mesure, pour aller plus loin dans la rareté. Les polices actuelles sont gratuites et libres pour un usage commercial.
+
+---
+
+## 13. Des sons pour chaque geste
+
+Retour de Karfalla : l’ambiance est là, mais les interactions manquent de son (boutons, liens de navigation, défilement), surtout dans la colonne où les projets gravitent. Il veut un vent réaliste au défilement : « pas seulement immersif, mais interactif ».
+
+Ce qui a changé :
+- **Le vent remplace le souffle d’avant.** Bruit brun en stéréo (deux canaux indépendants), une résonance grave qui donne le corps, un sifflement étroit qui bouge, trois rafales lentes superposées. Il réagit vite quand on défile et retombe en une demi-seconde. Mesuré au vrai défilement à la molette : de 0,36 (petit coup) à 0,95 (défilement rapide) sur une échelle de 0 à 1.
+- **Les cartes passent devant la caméra avec un souffle Doppler** qui traverse la stéréo dans le sens de la rotation ; plus on défile vite, plus il est fort et court.
+- **Les sons d’interface sont nettement plus présents** : environ 10 dB de plus que dans la première version, qui suivait la discrétion de la référence (−33 → −25 dB pour le survol, −30 → −22 dB pour le clic). La nappe a baissé un peu pour leur laisser la place.
+- **Chaque lien a sa note** : le menu joue un arpège de ré, le rail des projets joue la gamme de la colonne. Survoler devient un petit instrument.
+- **Le pointeur fait parler les particules** : un souffle et des grains de verre quand il les traverse vite.
+- **Activer ou couper le son** a maintenant un geste sonore dans les deux sens.
+
+Niveaux mesurés à la sortie du site (crêtes) : nappe −13 dB ; vent dans la colonne en moyenne −35 dB (lent), −31 dB (moyen), −28 dB (rapide), avec des crêtes de rafale à −14 dB, et −34 dB à l’accueil même en défilement rapide ; passage d’une carte −26 dB (lent) à −21 dB (rapide) ; survol −25 dB ; sortie de survol −34,5 dB ; clic −22 dB ; cadran −22 dB ; cliquet de la colonne −31 dB ; toucher le dessin −20 dB ; souffle du pointeur −25 dB.
+
+Non mesuré cette fois : la fluidité en images par seconde. La fenêtre n’était pas visible pendant les tests, ce qui bride l’affichage. Le son tourne dans un fil séparé du navigateur ; à chaque image, le site ne fait que régler quelques paramètres.

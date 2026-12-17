@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from 'next'
-import { Anybody, Geist, Geist_Mono } from 'next/font/google'
+import { Fragment_Mono, Imbue, Mona_Sans } from 'next/font/google'
 import { KD_BLUE, KD_PRO, KD_SET, KD_VIEWBOX } from '@/content/kd'
 import { CITY, COUNTRY, NAME, ROLE, STUDIO } from '@/content/brand'
 import 'lenis/dist/lenis.css'
 import './globals.css'
 
-const display = Anybody({ subsets: ['latin'], axes: ['wdth'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap' })
-const sans = Geist({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
-const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' })
+// Three voices, each with one job (see docs/DIRECTION.md, « Typographie »):
+// Mona Sans draws the structure (the set square), Imbue says the feeling (one word at a time),
+// Fragment Mono measures (numbers, labels, graduations). 163 KB in all, Latin only.
+const sans = Mona_Sans({ subsets: ['latin'], axes: ['wdth'], variable: '--font-sans', display: 'swap' })
+const serif = Imbue({ subsets: ['latin'], axes: ['opsz'], variable: '--font-serif', display: 'swap' })
+const mono = Fragment_Mono({ subsets: ['latin'], weight: '400', variable: '--font-mono', display: 'swap' })
 
 const icon =
   'data:image/svg+xml,' +
@@ -45,7 +48,7 @@ const person = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`${sans.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />

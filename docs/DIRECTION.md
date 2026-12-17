@@ -16,7 +16,7 @@ Le visiteur vit le site, il ne le lit pas. Ce qui se comprend en regardant ou en
 
 ## Nuit d’atelier
 
-Décembre 2026 : le site passe du papier à la nuit, sur le modèle des sites immersifs d’Active Theory (voir `RAPPORT.md`). La table à dessin, la nuit : le tracé devient lumière. La signature, le ton, les couleurs et les typographies ne changent pas ; ils changent de rôle.
+Décembre 2026 : le site passe du papier à la nuit, sur le modèle des sites immersifs d’Active Theory (voir `RAPPORT.md`). La table à dessin, la nuit : le tracé devient lumière. La signature, le ton et les couleurs ne changent pas ; ils changent de rôle. La typographie et le son ont été refaits ensuite, sur le modèle d’Unseen Studio (voir `RAPPORT.md`, partie 12).
 
 ## Couleurs
 
@@ -31,11 +31,24 @@ Décembre 2026 : le site passe du papier à la nuit, sur le modèle des sites im
 
 Les contrastes sur la nuit dépassent 4,5:1, le bleu compris (4,8:1).
 
-## Typographie
+## Typographie : l’équerre et le feeling
 
-- **Anybody** (axe de largeur variable) pour les titres : serrée pour l’affirmation, large et en italique bleue pour le « feeling ». À l’arrivée, les lignes du titre s’élargissent depuis la largeur 50 ; au défilement rapide, elles respirent avec la vitesse.
-- **Geist** pour le texte courant.
-- **Geist Mono** pour les rares repères : la ligne du métier, les catégories, les numéros de projets.
+Trois voix, chacune avec un seul rôle. Toutes sont libres pour un usage commercial (licence SIL OFL) et servies depuis le site lui-même (152 Ko en tout).
+
+| Voix | Police | Rôle | Réglages |
+| --- | --- | --- | --- |
+| L’équerre | **Mona Sans** (variable, graisse et largeur) | Toute la structure : titres, texte, navigation | Titres en Light 300, largeur 110 à 112, interlettrage −0,04 à −0,045 em ; texte en Regular 400, largeur normale |
+| Le feeling | **Imbue** (Didot étroit, taille optique 100) | Seulement les mots qui portent l’émotion, en bleu KD : « feeling. », « du premier trait jusqu’au dernier écran. », « Parlons-en. » | Light 300, droit (jamais d’italique), 1,1 à 1,16 fois la taille autour |
+| La mesure | **Fragment Mono** | Les repères : métier, numéros, catégories, navigation | Regular 400, capitales, interlettrage 0,06 à 0,08 em, 11 à 11,5 px |
+
+Règles :
+- **La hiérarchie vient de la taille, pas de la graisse.** Pas de gras dans les titres ; Mona Sans Light en grand, Regular en petit.
+- **Une seule touche de Didot par écran.** Elle ne sert jamais à décorer : elle dit le « feeling », face à l’équerre.
+- **Pas d’italique, pas de faux gras** (`font-synthesis: none`). L’italique calligraphique ferait « manuscrit » ; l’accent Didot reste droit.
+- Au défilement rapide, les lignes du titre d’accueil s’élargissent ou se resserrent un peu avec la vitesse (largeur 96 à 124 autour de 110) ; à l’arrivée, elles partent de la largeur 75.
+- Sur téléphone, le titre d’accueil reste en largeur normale et chaque ligne tient sur une ligne.
+
+Pourquoi ces polices : la référence (Unseen Studio) associe une grotesque neutre (Neue Montreal) à un Didot (Saol Display). Les deux sont payantes. Mona Sans en largeur un peu étendue donne la même élégance architecturale ; Imbue, un Didot étroit et droit, est rare sur le web et ne fait ni « manuscrit » ni « site généré » (contrairement au duo Inter + Instrument Serif en italique).
 
 ## Le monde
 
@@ -114,11 +127,46 @@ Dans `projects.ts`, le champ `card` reçoit ce visuel. Sans lui, la carte montre
 ## Interaction
 
 - La souris peint une traînée sur la carte graphique, qui pousse et allume les points. Un champ léger les écarte autour du pointeur. Ils reviennent toujours à leur place. Rien ne l’explique : on le découvre en bougeant.
-- Un clic envoie une onde à travers les points (avec un petit claquement si le son est activé). Sur téléphone, toucher fait de même.
+- Un clic envoie une onde à travers les points (avec une note de verre si le son est activé). Sur téléphone, toucher fait de même.
 - Sur les images de projets (ordinateur) : léger zoom, ondulation et séparation des couleurs autour du pointeur ; les images se courbent un peu avec la vitesse du défilement.
 - Une règle graduée au bord droit montre où l’on est dans la page ; dans Travaux, le rail des projets prend sa place.
 - Un trait lumineux en bas de l’accueil invite à descendre, sans mot.
 - Les sons sont coupés par défaut.
+
+## Le son : la nuit d’atelier
+
+Tout est synthétisé dans le navigateur (Web Audio) : 0 Ko à télécharger. La référence charge un fichier de 950 Ko, soit environ 14 s sur une connexion à 0,55 Mbit/s.
+
+**L’entrée.** À la première visite de la session, le dessin du monogramme demande comment entrer : « Entrer » (avec le son) ou « Sans le son ». Un défilement ou une touche fait entrer sans rien changer : personne n’est bloqué. Le choix est retenu sur l’appareil ; le bouton « Son » de l’en-tête le change à tout moment. Ce bouton est un oscilloscope : une ligne plate quand le son est coupé, la trace de ce qu’on entend quand il est actif.
+
+**Quatre couches, mixées comme un film :**
+
+| Couche | Ce qu’on entend | Niveau mesuré |
+| --- | --- | --- |
+| La nappe | Un accord lent en ré qui respire (cinq voix, filtre qui dérive). Chaque état du monde a son accord : ré maj9 à l’accueil, si m11 dans la poussière, sol maj9 plus grave dans la colonne (« une autre pièce »), mi m9 ouvert sur le rapporteur, ré maj9 résolu au contact. De temps en temps, une note de verre tirée de l’accord. | Crête −13 dB, moyenne −21 dB |
+| Le vent | Ce que fait le mouvement. Du bruit brun (la couleur du vrai vent) passé dans des résonances qui bougent, avec des rafales lentes et un léger sifflement. Il monte vite avec la vitesse du défilement et retombe lentement, comme de l’air qu’on a poussé ; il souffle du côté où l’on va. Il est 2,5 fois plus présent autour de la colonne, où les cartes tournent. | Colonne : moyenne −35 dB en défilement lent, −31 dB moyen, −28 dB rapide (crêtes de rafale à −14 dB) ; à l’accueil, −34 dB même rapide |
+| Le toucher | Le pointeur qui traverse les particules : un souffle qui suit sa vitesse et sa position, et des grains de verre quand il va vite. | Crête −25 dB |
+| Les instruments | Voir ci-dessous. | −21 à −34 dB |
+
+**Les gestes et leurs sons :**
+
+| Geste | Son |
+| --- | --- |
+| Survoler un lien ou un bouton | Une graduation qui passe et la note du lien. Les quatre liens du menu jouent un arpège de ré (ré, fa♯, la, ré) ; les catégories et le rail des projets ont aussi leurs notes. Sans note propre, la note suit la place à l’écran (grave à gauche, aigu à droite). Quand on quitte le lien, la même graduation, plus douce. |
+| Cliquer | Une tape sur l’acrylique, puis la note du lien et sa quinte : une confirmation. |
+| Défiler dans la colonne | Le vent, un cliquet de cadran tous les quarts de projet (plus aigu quand ça tourne vite). Chaque carte qui passe devant la caméra fait un souffle qui traverse la stéréo dans le sens de la rotation, avec l’effet Doppler (le son monte quand elle arrive, descend quand elle part), puis la colonne joue la note du projet : de l’aigu en haut au grave en bas. |
+| Choisir une catégorie | Le cadran cliquette sur quatre crans, puis une note. |
+| Toucher le dessin (clic dans le vide) | Une tape grave, une note qui résonne et un souffle, en même temps que l’onde dans les points. |
+| Ouvrir, fermer une fiche | Une feuille qui glisse sur un ré grave et un souffle ; la nappe et le vent s’assourdissent tant que la fiche est ouverte. |
+| Menu sur téléphone | Le même glissement, plus léger. |
+| Activer, couper le son | Trois notes qui montent (et un souffle), trois notes qui descendent. |
+
+Règles :
+- Tout est accordé sur la même gamme (ré majeur pentatonique) : rien ne détonne.
+- Chaque son est placé dans l’espace stéréo là où il se produit à l’écran.
+- Pas de sons de survol ni de souffle du pointeur sur écran tactile ; le vent du défilement, lui, marche partout. Silence quand l’onglet est caché.
+- Un limiteur protège les oreilles ; les sons répétés sont espacés (40 ms au moins pour le survol, 26 ms pour le cadran).
+- Pour donner une note à un nouvel élément : `data-note="0"` à `"9"` (position dans la gamme). Pour couper son clic : `data-click="off"` ; pour le couper entièrement : `data-sound="off"`.
 
 ## Performance
 

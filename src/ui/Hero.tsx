@@ -12,11 +12,24 @@ export function Hero() {
           {ROLE} — {CITY}
         </p>
         <h1 className="hero__title" id="hero-title" aria-label={HEADLINE.join(' ')}>
-          {HEADLINE.map((line, i) => (
-            <span key={line} className={`hero__line l${i + 1}`} aria-hidden>
-              <span>{line}</span>
-            </span>
-          ))}
+          {HEADLINE.map((line, i) => {
+            // the last word is the feeling: it gets the Didone
+            const cut = i === HEADLINE.length - 1 ? line.lastIndexOf(' ') : -1
+            return (
+              <span key={line} className={`hero__line l${i + 1}`} aria-hidden>
+                <span>
+                  {cut > 0 ? (
+                    <>
+                      {line.slice(0, cut + 1)}
+                      <em className="serif">{line.slice(cut + 1)}</em>
+                    </>
+                  ) : (
+                    line
+                  )}
+                </span>
+              </span>
+            )
+          })}
         </h1>
         <a
           className="hero__down"

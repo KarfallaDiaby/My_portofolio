@@ -4,12 +4,14 @@ import { NAME } from '@/content/brand'
 import { sound, useSoundOn } from '@/lib/sound'
 import { lockScroll, scrollTo } from '@/lib/scroll'
 import { KDMark } from './KDMark'
+import { Scope } from './Scope'
 
+// each link has its note: across the menu, the pointer plays a D major arpeggio
 const LINKS = [
-  { href: '#apropos', label: 'À propos' },
-  { href: '#travaux', label: 'Travaux' },
-  { href: '#interfaces', label: 'Interfaces' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#apropos', label: 'À propos', note: 0 },
+  { href: '#travaux', label: 'Travaux', note: 2 },
+  { href: '#interfaces', label: 'Interfaces', note: 3 },
+  { href: '#contact', label: 'Contact', note: 5 },
 ]
 
 export function Header() {
@@ -26,7 +28,6 @@ export function Header() {
   const go = (href: string) => (e: React.MouseEvent) => {
     e.preventDefault()
     setMenu(false)
-    sound.tick()
     scrollTo(href)
   }
 
@@ -38,7 +39,7 @@ export function Header() {
       </a>
       <nav className="hd__nav" aria-label="Sections">
         {LINKS.map((l, i) => (
-          <a key={l.href} href={l.href} onClick={go(l.href)}>
+          <a key={l.href} href={l.href} data-note={l.note} onClick={go(l.href)}>
             <span className="hd__n">0{i + 1}</span>
             {l.label}
           </a>
@@ -48,25 +49,32 @@ export function Header() {
         <button
           type="button"
           className={`hd__sound ${on ? 'is-on' : ''}`}
+          data-sound="off"
           aria-pressed={on}
           onClick={() => sound.toggle()}
           title={on ? 'Couper le son' : 'Activer le son'}
         >
-          <span className="bars" aria-hidden>
-            <i />
-            <i />
-            <i />
-          </span>
+          <Scope on={on} />
           <span>Son</span>
         </button>
-        <button type="button" className="hd__burger" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(m => !m)}>
+        <button
+          type="button"
+          className="hd__burger"
+          data-sound="off"
+          aria-expanded={menu}
+          aria-controls="menu"
+          onClick={() => {
+            sound.menu(!menu)
+            setMenu(m => !m)
+          }}
+        >
           {menu ? 'Fermer' : 'Menu'}
         </button>
       </div>
       <div id="menu" className="menu" hidden={!menu}>
         <nav aria-label="Menu">
           {LINKS.map((l, i) => (
-            <a key={l.href} href={l.href} onClick={go(l.href)} style={{ '--i': i } as React.CSSProperties}>
+            <a key={l.href} href={l.href} data-note={l.note} onClick={go(l.href)} style={{ '--i': i } as React.CSSProperties}>
               <span className="mono">0{i + 1}</span>
               {l.label}
             </a>
