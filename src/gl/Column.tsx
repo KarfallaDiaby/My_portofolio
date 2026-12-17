@@ -12,7 +12,7 @@ import { PROJECTS } from '@/content/projects'
 import type { Tier } from '@/lib/env'
 import { scroll } from '@/lib/scroll'
 import { COL, colAngle, colY } from './cloud'
-import { planeFrag, planeVert } from './shaders'
+import { cardMaterial } from './card'
 import { textureOf } from './texture'
 import { world } from './state'
 
@@ -21,8 +21,6 @@ const N = PROJECTS.length
 export const CARD = { h: 4.3, w: (4.3 * 16) / 9, depth: 0.14 }
 const ASPECT = CARD.w / CARD.h
 const REVEAL = 1.4
-const BLUE = new THREE.Color('#5271ff')
-const PAPER = new THREE.Color('#efede8')
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const smooth = (t: number) => {
   const x = clamp01(t)
@@ -49,36 +47,6 @@ interface Card {
   hover: number
 }
 
-function material(tone: string, w: number, h: number, contain: boolean, reduced: boolean, slab: boolean) {
-  return new THREE.ShaderMaterial({
-    vertexShader: planeVert,
-    fragmentShader: planeFrag,
-    transparent: true,
-    depthWrite: true,
-    uniforms: {
-      uTex: { value: null },
-      uPlane: { value: new THREE.Vector2(CARD.w, CARD.h) },
-      uImage: { value: new THREE.Vector2(w, h) },
-      uContain: { value: contain ? 1 : 0 },
-      uTone: { value: new THREE.Color(tone) },
-      uBlue: { value: BLUE },
-      uPaper: { value: PAPER },
-      uReveal: { value: reduced ? 1 : 0 },
-      uLoaded: { value: 0 },
-      uHover: { value: 0 },
-      uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-      uShift: { value: 0 },
-      uTime: { value: 0 },
-      uBend: { value: 0 },
-      uDim: { value: 1 },
-      uRadius: { value: 0.05 },
-      uRim: { value: 0.028 },
-      uGlint: { value: 0 },
-      uSlab: { value: slab ? 1 : 0 },
-    },
-  })
-}
-
 export function Column({ tier, reduced }: { tier: Tier; reduced: boolean }) {
   const camera = useThree(s => s.camera)
   const gl = useThree(s => s.gl)
@@ -99,11 +67,11 @@ export function Column({ tier, reduced }: { tier: Tier; reduced: boolean }) {
         const img = p.card ?? p.media[p.cover]
         // a cover far from the 16:9 of a card is shown whole, on the colour of the identity
         const contain = !p.card && Math.abs(Math.log(img.w / img.h / ASPECT)) > 0.18
-        const face = new THREE.Mesh(geo, material(p.tone, img.w, img.h, contain, reduced, false))
+        const face = new THREE.Mesh(geo, cardMaterial(p.tone, [CARD.w, CARD.h], [img.w, img.h], contain, reduced, false))
         face.scale.set(CARD.w, CARD.h, 1)
         // drawn before the points: the points behind a card are hidden, those in front add up
         face.renderOrder = -1
-        const back = new THREE.Mesh(geo, material(p.tone, img.w, img.h, contain, reduced, true))
+        const back = new THREE.Mesh(geo, cardMaterial(p.tone, [CARD.w, CARD.h], [img.w, img.h], contain, reduced, true))
         back.scale.set(CARD.w, CARD.h, 1)
         back.position.z = -CARD.depth
         back.renderOrder = -2

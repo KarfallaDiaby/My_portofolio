@@ -58,6 +58,7 @@ export function Site() {
     const title = document.querySelector<HTMLElement>('.hero__title')
     const stretch = finePointer() && !reduced
     let lastV = ''
+    let atTop: boolean | null = null
 
     const off = onTick((_, dt) => {
       if (!marks.length) return
@@ -71,6 +72,12 @@ export function Site() {
       const next = marks[i + 1]
       if (next && next.v !== v) v += (next.v - v) * clamp((scroll.y + vh - next.top) / (vh * 0.8), 0, 1)
       world.scene = v
+      // at the top, the portrait is the image (the still drawing steps aside when there is no 3D)
+      const top = scroll.y < scroll.vh * 0.5
+      if (top !== atTop) {
+        atTop = top
+        document.documentElement.classList.toggle('at-top', top)
+      }
       // the sound follows the same story: one chord per state, wind with the speed
       sound.frame(v, scroll.vel, dt)
       // the protractor turns a little while the index goes by

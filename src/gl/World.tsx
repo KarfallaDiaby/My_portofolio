@@ -1,6 +1,7 @@
 'use client'
-// The night workshop: the monogram in points of light, its construction drawing, and the
-// camera that travels through the five states of the world as the page scrolls.
+// The night workshop: Karfalla's portrait that tears into points of light, the monogram in
+// points with its construction drawing, and the camera that travels through the five states
+// of the world as the page scrolls.
 import * as THREE from 'three'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -9,11 +10,13 @@ import { scroll } from '@/lib/scroll'
 import { PROJECTS } from '@/content/projects'
 import { ARC, COL, DUST, LOGO, colAngle, colBottom, colTop, colY, makeCloud } from './cloud'
 import { epureGeometry } from './epure'
-import { linesFrag, linesVert, pointsFrag, pointsVert } from './shaders'
+import { dissolveBakeFrag, dissolveBakeVert, faceFrag, faceVert, linesFrag, linesVert, pointsFrag, pointsVert } from './shaders'
+import { FACE_UV, HEAD, PORTRAIT, PORTRAIT_W, headWorld, samplePortrait } from './portrait'
 import { Trail } from './trail'
 import { progress, world } from './state'
 
 const BLUE = new THREE.Color('#5271ff')
+const FACE_UV_V = new THREE.Vector2(...FACE_UV)
 const PAPER = new THREE.Color('#efede8')
 const SIENNA = new THREE.Color('#c86a3c')
 const INTRO = 2.8
@@ -94,8 +97,16 @@ function keys(aspect: number): Key[] {
   const d3 = THREE.MathUtils.clamp((ARC.r * 2.15) / (2 * t * aspect), 58, 96)
   const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
   const mono: Key = { pos: v(0, 0, d0), look: v(0, 0, 0), sx: L.sx, sy: L.sy }
+  // the portrait, as in the reference: the person is the axis of the page. Centred, under the
+  // title, the head just below it, the body melting into the bottom of the screen; the camera
+  // looks at the head (the centre of the orbit). The head has the same height on the screen
+  // whatever the photo (part of the screen height); the photo follows.
+  const head = headWorld()
+  const P = portrait ? { sy: 0.5, head: 0.2 } : wide ? { sy: 0.58, head: 0.3 } : { sy: 0.56, head: 0.26 }
+  const dP = PORTRAIT.h / ((P.head / HEAD.h) * 2 * t)
+  const face: Key = { pos: v(head.x, head.y, dP), look: v(head.x, head.y, 0), sx: 0.5, sy: P.sy }
   return [
-    mono,
+    face,
     { pos: v(0, 6, 31), look: v(DUST.x, DUST.y, DUST.z), sx: 0.5, sy: 0.5 },
     // the column: set every frame by columnKey
     { pos: v(0, 0, 36), look: v(0, 0, 0), sx: 0.5, sy: 0.5 },
@@ -134,6 +145,33 @@ export function World({ tier, reduced }: { tier: Tier; reduced: boolean }) {
 
   const trail = useMemo(() => new Trail(high ? 128 : 64), [high])
 
+  // the map along which the portrait tears, worked out once (see shaders: dissolve)
+  const dissolveMap = useMemo(() => {
+    const rt = new THREE.WebGLRenderTarget(256, 256, { depthBuffer: false, type: THREE.UnsignedByteType })
+    rt.texture.wrapS = rt.texture.wrapT = THREE.RepeatWrapping
+    rt.texture.generateMipmaps = false
+    return rt
+  }, [])
+  useEffect(() => {
+    const m = new THREE.ShaderMaterial({
+      vertexShader: dissolveBakeVert,
+      fragmentShader: dissolveBakeFrag,
+      uniforms: { uFaceHead: { value: FACE_UV_V } },
+      depthTest: false,
+      depthWrite: false,
+    })
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m)
+    const bake = new THREE.Scene()
+    bake.add(quad)
+    const prev = gl.getRenderTarget()
+    gl.setRenderTarget(dissolveMap)
+    gl.render(bake, new THREE.Camera())
+    gl.setRenderTarget(prev)
+    quad.geometry.dispose()
+    m.dispose()
+    return () => dissolveMap.dispose()
+  }, [gl, dissolveMap])
+
   const points = useMemo(() => {
     const c = makeCloud(count, N)
     const g = new THREE.BufferGeometry()
@@ -144,6 +182,9 @@ export function World({ tier, reduced }: { tier: Tier; reduced: boolean }) {
     g.setAttribute('aRand', new THREE.BufferAttribute(c.rand, 4))
     g.setAttribute('aGroup', new THREE.BufferAttribute(c.group, 1))
     g.setAttribute('aKind', new THREE.BufferAttribute(c.kind, 4))
+    // the places on the portrait: the monogram until the photo has loaded
+    g.setAttribute('aFace', new THREE.BufferAttribute(c.mono.slice(), 3))
+    g.setAttribute('aFaceC', new THREE.BufferAttribute(new Float32Array(count * 3), 3))
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 500)
     const m = new THREE.ShaderMaterial({
       vertexShader: pointsVert,
@@ -181,6 +222,10 @@ export function World({ tier, reduced }: { tier: Tier; reduced: boolean }) {
         uTwist: { value: 0 },
         uShield: { value: 1 },
         uMaxPoint: { value: high ? 26 : 20 },
+        uFace: { value: 0 },
+        uFaceRect: { value: new THREE.Vector4(PORTRAIT.x, PORTRAIT.y, PORTRAIT_W, PORTRAIT.h) },
+        uDissolve: { value: dissolveMap.texture },
+        uDevelop: { value: 0 },
         // without the bloom of the desktop, the points carry their own light
         uGain: { value: high ? 1 : 1.15 },
         uCrisp: { value: high ? 0 : 1 },
@@ -189,7 +234,7 @@ export function World({ tier, reduced }: { tier: Tier; reduced: boolean }) {
     // in development, the material can be tuned from the console
     if (process.env.NODE_ENV !== 'production') (window as unknown as { __points: THREE.ShaderMaterial }).__points = m
     return { g, m }
-  }, [count, high, reduced, trail])
+  }, [count, high, reduced, trail, dissolveMap])
 
   const lines = useMemo(() => {
     const g = epureGeometry()
@@ -209,15 +254,109 @@ export function World({ tier, reduced }: { tier: Tier; reduced: boolean }) {
     return { g, m }
   }, [])
 
+  // the photo, as a plane in the world (same place, same size as the points of the portrait)
+  const face = useMemo(() => {
+    const g = new THREE.PlaneGeometry(PORTRAIT_W, PORTRAIT.h)
+    g.translate(PORTRAIT.x, PORTRAIT.y, 0)
+    const m = new THREE.ShaderMaterial({
+      vertexShader: faceVert,
+      fragmentShader: faceFrag,
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uMap: { value: null as THREE.Texture | null },
+        uScene: { value: 0 },
+        uFace: { value: 0 },
+        uDevelop: { value: 0 },
+        uTime: { value: 0 },
+        uTrail: { value: trail.texture },
+        uTrailOn: { value: reduced ? 0 : 1 },
+        uRes: { value: new THREE.Vector2(1, 1) },
+        uPulse: { value: points.m.uniforms.uPulse.value },
+        uAspect: { value: 1 },
+        uBlue: { value: BLUE },
+        uSienna: { value: SIENNA },
+        uDissolve: { value: dissolveMap.texture },
+      },
+    })
+    // the same photo, depth only, where it is solid: drawn first, it hides what turns behind
+    // the head (the back of the orbit)
+    const depth = new THREE.ShaderMaterial({
+      vertexShader: faceVert,
+      fragmentShader: faceFrag,
+      uniforms: m.uniforms,
+      defines: { DEPTH_PREPASS: '' },
+      colorWrite: false,
+      depthWrite: true,
+    })
+    // what the glass panes of the orbit show behind them: the photo on the night, rendered
+    // small each frame (a quarter of the screen), its mipmaps doing the blur
+    const back = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, type: THREE.UnsignedByteType })
+    back.texture.generateMipmaps = true
+    back.texture.minFilter = THREE.LinearMipmapLinearFilter
+    back.texture.magFilter = THREE.LinearFilter
+    const backScene = new THREE.Scene()
+    backScene.background = new THREE.Color('#0b0b0c')
+    const backMesh = new THREE.Mesh(g, m)
+    backMesh.frustumCulled = false
+    backScene.add(backMesh)
+    return { g, m, depth, back, backScene, ready: false }
+  }, [points, reduced, trail, dissolveMap])
+
+  // the photo is the hero image of the page: once it is there, it becomes the texture of the
+  // plane, and every point takes its place on it
+  useEffect(() => {
+    const img = document.querySelector<HTMLImageElement>('.hero__portrait img')
+    if (!img) return
+    let gone = false
+    const take = () => {
+      if (gone || !img.naturalWidth) return
+      // the file the page chose (srcset), read again without its srcset: an image chosen from a
+      // srcset reports a size corrected for the screen density, not the size of its pixels,
+      // and the texture would be allocated too small
+      const pic = new Image()
+      pic.src = img.currentSrc || img.src
+      pic
+        .decode()
+        .then(() => {
+          if (gone) return
+          const pos = points.g.getAttribute('aFace') as THREE.BufferAttribute
+          const col = points.g.getAttribute('aFaceC') as THREE.BufferAttribute
+          if (!samplePortrait(pic, count, pos.array as Float32Array, col.array as Float32Array)) return
+          pos.needsUpdate = true
+          col.needsUpdate = true
+          const tex = new THREE.Texture(pic)
+          tex.colorSpace = THREE.SRGBColorSpace
+          tex.anisotropy = 4
+          tex.needsUpdate = true
+          face.m.uniforms.uMap.value = tex
+          face.ready = true
+        })
+        .catch(() => {})
+    }
+    if (img.complete) take()
+    else img.addEventListener('load', take, { once: true })
+    return () => {
+      gone = true
+      img.removeEventListener('load', take)
+    }
+  }, [points, face, count])
+
   useEffect(
     () => () => {
       points.g.dispose()
       points.m.dispose()
       lines.g.dispose()
       lines.m.dispose()
+      face.g.dispose()
+      face.m.uniforms.uMap.value?.dispose()
+      face.m.dispose()
+      face.depth.dispose()
+      face.back.dispose()
+      world.backTex = null
       trail.dispose()
     },
-    [points, lines, trail],
+    [points, lines, face, trail],
   )
 
   // compile the shaders before the first frame is shown
@@ -256,8 +395,13 @@ export function World({ tier, reduced }: { tier: Tier; reduced: boolean }) {
     },
     // frame-rate watch for the quality ladder
     watch: { n: 0, sum: 0, level: 0, slow: 0, calm: 0 },
+    // the portrait: how present it is, and when it could start to develop
+    face: 0,
+    faceAt: -1,
   })
   const tmp = useMemo(() => ({ key: null as Key[] | null, aspect: 0 }), [])
+  const faceMesh = useRef<THREE.Mesh>(null)
+  const faceDepth = useRef<THREE.Mesh>(null)
 
   // the trail runs first, so the points read this frame's field
   useFrame((state, rawDt) => {
@@ -326,9 +470,11 @@ export function World({ tier, reduced }: { tier: Tier; reduced: boolean }) {
 
     camera.position.copy(c.pos)
     if (!reduced) {
-      // the pointer turns the camera a little around what it looks at, and it breathes
+      // the pointer turns the camera a little around what it looks at, and it breathes;
+      // less in front of the photo, which is flat
+      const turn = 1 - 0.65 * st.face * (1 - smooth(st.scene / 0.5))
       c.off.subVectors(c.pos, c.look)
-      c.off.applyAxisAngle(Y, -st.px * 0.1 + Math.sin(time * 0.13) * 0.025)
+      c.off.applyAxisAngle(Y, (-st.px * 0.1 + Math.sin(time * 0.13) * 0.025) * turn)
       c.right.crossVectors(c.off, Y).normalize()
       c.off.applyAxisAngle(c.right, st.py * 0.06 + Math.cos(time * 0.11) * 0.015)
       camera.position.copy(c.look).add(c.off)
@@ -373,10 +519,47 @@ export function World({ tier, reduced }: { tier: Tier; reduced: boolean }) {
     // the texts of the column sit on the left on a wide screen, at the bottom on a phone
     u.uShield.value = aspect < 0.9 ? 0 : 1
 
-    /* construction lines: drawn on arrival, gone in the middle of the page, back at the end */
+    /* the portrait: once the photo is there, the points gather into it, then the photo develops */
+    if (face.ready && st.faceAt < 0 && st.start >= 0) st.faceAt = Math.max(time, st.start + INTRO * 0.5)
+    st.face = reduced ? (face.ready ? 1 : 0) : damp(st.face, face.ready ? 1 : 0, 2.6, dt)
+    const develop = reduced ? (face.ready ? 1 : 0) : st.faceAt < 0 ? 0 : smooth((time - st.faceAt) / 1.8)
+    u.uFace.value = st.face
+    u.uDevelop.value = develop
+    world.develop = develop * st.face
+    const fu = face.m.uniforms
+    fu.uScene.value = st.scene
+    fu.uFace.value = st.face
+    fu.uDevelop.value = develop
+    fu.uTime.value = time
+    gl.getDrawingBufferSize(fu.uRes.value)
+    fu.uAspect.value = aspect
+    // once torn through, the plane is not drawn at all
+    const faceOn = st.face > 0.002 && st.scene < 0.75
+    if (faceMesh.current) faceMesh.current.visible = faceOn
+    if (faceDepth.current) faceDepth.current.visible = faceOn && world.dev.prepass
+    // the background of the glass panes, while the orbit is there: small (a sixth of the
+    // screen, it is blurred anyway) and every other frame (it hardly changes)
+    if (faceOn && world.dev.capture && (st.frames & 1) === 0) {
+      const full = fu.uRes.value
+      const bw = Math.max(1, Math.ceil(full.x / 6))
+      const bh = Math.max(1, Math.ceil(full.y / 6))
+      if (face.back.width !== bw || face.back.height !== bh) face.back.setSize(bw, bh)
+      const fx = full.x
+      const fy = full.y
+      full.set(bw, bh)
+      const prev = gl.getRenderTarget()
+      gl.setRenderTarget(face.back)
+      gl.render(face.backScene, camera)
+      gl.setRenderTarget(prev)
+      full.set(fx, fy)
+      world.backTex = face.back.texture
+    }
+
+    /* construction lines: drawn on arrival, gone in the middle of the page, back at the end;
+       around the monogram only, so not at the start when the portrait is there */
     const l = lines.m.uniforms
     l.uDraw.value = reduced ? 1 : clamp01(intro * 1.15)
-    l.uFade.value = (1 - smooth(st.scene / 0.45)) + 0.7 * smooth((st.scene - 3.5) / 0.5)
+    l.uFade.value = (1 - smooth(st.scene / 0.45)) * (1 - st.face) + 0.7 * smooth((st.scene - 3.5) / 0.5)
 
     /* quality ladder: if the machine struggles, fewer points and fewer pixels */
     const w = st.watch
@@ -403,6 +586,8 @@ export function World({ tier, reduced }: { tier: Tier; reduced: boolean }) {
 
   return (
     <>
+      <mesh ref={faceDepth} geometry={face.g} material={face.depth} frustumCulled={false} renderOrder={-10} visible={false} />
+      <mesh ref={faceMesh} geometry={face.g} material={face.m} frustumCulled={false} renderOrder={-3} visible={false} />
       <points geometry={points.g} material={points.m} frustumCulled={false} />
       <lineSegments geometry={lines.g} material={lines.m} frustumCulled={false} renderOrder={1} />
     </>

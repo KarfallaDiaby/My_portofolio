@@ -18,6 +18,14 @@ export const world = {
   hot: -1,
   /** the invisible link the stage keeps over the plate in front */
   hotEl: null as HTMLElement | null,
+  /** the orbit of the hero: the plate under the pointer, or -1 */
+  orbitHot: -1,
+  /** the portrait: how far it has developed on arrival (0 … 1) */
+  develop: 0,
+  /** what is behind the glass of the orbit: the portrait and the night, small, with mipmaps */
+  backTex: null as import('three').Texture | null,
+  /** development only: switch parts of the hero off, to measure what each costs */
+  dev: { capture: true, prepass: true, orbit: true },
   /** pointer in [-1, 1], y up; `on` once it has moved over the page */
   pointer: { x: 0, y: 0, on: false },
   /** last press on the page: position in [-1, 1] and time (s) */

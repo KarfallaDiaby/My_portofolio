@@ -297,3 +297,76 @@ Ce qui a changé :
 Niveaux mesurés à la sortie du site (crêtes) : nappe −13 dB ; vent dans la colonne en moyenne −35 dB (lent), −31 dB (moyen), −28 dB (rapide), avec des crêtes de rafale à −14 dB, et −34 dB à l’accueil même en défilement rapide ; passage d’une carte −26 dB (lent) à −21 dB (rapide) ; survol −25 dB ; sortie de survol −34,5 dB ; clic −22 dB ; cadran −22 dB ; cliquet de la colonne −31 dB ; toucher le dessin −20 dB ; souffle du pointeur −25 dB.
 
 Non mesuré cette fois : la fluidité en images par seconde. La fenêtre n’était pas visible pendant les tests, ce qui bride l’affichage. Le son tourne dans un fil séparé du navigateur ; à chaque image, le site ne fait que régler quelques paramètres.
+
+---
+
+## 14. Le portrait à l’accueil
+
+Demande de Karfalla : une photo de lui sur l’accueil (le site doit parler de sa personne tout en montrant son travail), d’après une référence Pinterest (la page d’accueil « Mindly » : un portrait noir et blanc détouré en bas au centre, des cartes de verre en couronne autour de la tête). Puis sa propre idée : au fil du défilement, l’image se désintègre en particules, à la place du logo.
+
+- **Photo retenue** : la chemise peinte (la plus personnelle ; la photo d’identité et le polo rayé étaient plus raides). Gardée en couleur : la peinture reprend le bleu et la sienne de KD, et ce sont ces couleurs qui partent en poussière.
+- **Détourage** : Higgsfield (le seul crédit du compte gratuit a servi ; il en reste 0). Le modèle le plus fort pour générer à partir de photos, Nano Banana 3, n’a pas servi : la vraie photo suffisait et garde le vrai visage.
+- **Effet** : la photo est un plan dans la scène 3D ; 80 000 points (24 000 sur téléphone) prennent sa forme et ses couleurs. Une même carte de déchirure, partagée par la photo et les points, décide quand chaque endroit lâche : le bas d’abord, le visage en dernier, avec un bord déchiré par du bruit. Le point part exactement quand le morceau de photo au-dessus de lui disparaît.
+- **Le monogramme** garde l’intro (le dessin de construction) et le contact.
+- **Mesures en production** sur l’ordinateur de Karfalla : 55 images par seconde sur le portrait, 58 pendant la déchirure, 53 dans la colonne (rendu ordinateur, pleine résolution) ; 60 en rendu téléphone. Photo : 80 Ko (44 Ko en petite taille).
+- **Une erreur évitée** : une image choisie dans un `srcset` annonce une taille corrigée pour la densité de l’écran (662 px au lieu de 915) ; la texture était allouée trop petite et restait vide. La photo est relue sans `srcset` avant d’en faire une texture.
+
+---
+
+## 15. L’accueil, d’après la référence : l’orbite graduée
+
+Retour de Karfalla sur la partie 14 : la photo doit être « plus générique, mais vraiment moi » (un portrait travaillé, généré à partir de ses photos), l’accueil plus immersif, lui plus mis en avant, avec ses projets, « un peu comme la référence ».
+
+### La référence, analysée
+
+Une page d’accueil d’application (« Mindly »), sur fond clair :
+- **La personne est l’axe** : un portrait noir et blanc, centré, ancré en bas, la tête levée, les yeux fermés ; le visage incarne la promesse.
+- **Le produit gravite autour d’elle** : des cartes de verre sur une couronne inclinée autour de la tête, certaines derrière, d’autres devant le visage ; cette profondeur fait l’immersion.
+- **Le titre en haut, centré**, sur deux lignes et deux voix (droite, puis italique).
+- **Des satellites** dans les coins (preuve sociale avec des visages, une phrase courte, un badge circulaire qui tourne, des étoiles) reliés par une fine ligne d’orbite : la page se lit comme un système solaire.
+- **Le portrait en noir et blanc, les cartes en couleur** : le travail ressort, la personne reste intemporelle.
+
+### Ce qui est repris, et ce qui est à Karfalla
+
+- Repris : l’axe central, la couronne qui passe derrière et devant la tête, le titre centré à deux voix, les satellites, le noir et blanc.
+- À lui : l’auréole est un **rapporteur gradué** (son instrument), les cartes sont **ses dix projets** sur les plaques d’acrylique du site, le badge est **un sceau** (le monogramme dans un petit rapporteur), les visages de la référence deviennent **ses marques**. Et son idée de la partie 14 reste : au défilement, la photo se déchire en particules.
+
+### Mesures (production, ordinateur de Karfalla)
+
+- Rendu ordinateur, pleine résolution : 58 images par seconde sur l’accueil, 57 pendant la déchirure, 53 dans la colonne (comme avant le portrait) ; 60 en rendu téléphone.
+- Une première version tombait à 42 sur l’accueil et 47 dans la colonne : la carte de déchirure était recalculée à chaque image par 80 000 points et deux fois par pixel de photo. Elle est maintenant calculée une seule fois.
+- Images de l’accueil : 136 Ko.
+
+### Ce qui reste
+
+- **Le portrait généré** : aucun générateur capable de garder un visage n’était disponible. Higgsfield n’a plus de crédit (0 ; Nano Banana 3 coûte 0,75 crédit l’image en 2K), Figma Weave n’est pas relié au compte de Karfalla, et le générateur d’images de Figma ne prend que du texte. La consigne et la marche à suivre sont prêtes dans `DIRECTION.md`. En attendant, la photo à la chemise peinte est passée en noir et blanc éditorial.
+
+---
+
+## 16. Le portrait par Gemini
+
+Karfalla génère lui-même le portrait avec Gemini. La consigne est dans `DIRECTION.md` (« Le portrait généré »).
+
+Premier essai : le visage lui ressemble, mais l’appareil est à hauteur des yeux, presque de face, la tête à peine levée, en carré : statique, proche d’une photo d’identité. La référence est prise en contre-plongée de trois quarts, tête renversée : c’est l’angle qui fait la mode. Reprise à envoyer dans la même conversation (elle garde le visage obtenu) :
+
+```text
+Keep my face, skin, hair and beard exactly as in this image, and reshoot it as a high-fashion editorial. Camera: a low-angle three-quarter shot, the camera at the height of my chest about one metre away, pointing up about 20 degrees, 85 mm lens, so we see the underside of my jaw and my whole neck. Pose: head thrown back about 35 degrees, chin high, face turned 45 degrees towards the right of the frame, eyes closed, lips softly closed; shoulders turned slightly, the nearer one a little lower. Light: a hard key light from a beauty dish high on the right sculpting the cheekbones with a bright sheen on the forehead, nose and cheekbone; deep shadow on the far side of the face; a crisp white rim light from behind on the left along my jaw, neck and shoulder. High-contrast black and white, rich deep blacks. Vertical 4:5, chest-up, head centred, both shoulders fully in the frame with space around them. Plain light grey seamless backdrop with no shadow on it. No text.
+```
+
+Corrections à envoyer ensuite si besoin, dans la même conversation :
+- **L’angle n’est pas assez marqué** : « Keep everything, but lower the camera to the height of my waist and tilt it up more, so my throat and jaw lead the image. »
+- **Le visage ne ressemble pas assez** : « Keep this exact pose, light and framing, but match my face exactly to the first photo: eyes, nose, lips, jawline and hairline. »
+- **La tête n’est pas assez levée** : « Keep everything, but tilt my head further back and raise my chin higher, eyes still closed. »
+- **Le fond n’est pas uni** : « Keep everything, but make the background plain, even, very light grey with no shadow. »
+- **Le cadrage est trop serré** : « Keep everything, but zoom out a little so both shoulders are fully inside the frame with space around them. »
+
+---
+
+## 17. Le portrait de Gemini et les cartes de verre
+
+Karfalla a gardé un portrait généré par Gemini (noir et blanc, tête levée, yeux fermés, t-shirt noir, fond clair) et demandé des cartes comme dans la référence : courbées autour de la tête, en verre dépoli.
+
+- **Détourage sans service** (plus de crédit Higgsfield) : `scripts/cutout.py`. Le fond clair est modélisé par une surface lisse ajustée sur tout le fond ; la transparence vient de l’écart à ce fond ; seul le fond relié au bord de l’image peut devenir transparent (un reflet sur le front reste opaque) ; au bord, la transparence est calculée à partir de la couleur des cheveux juste à côté, d’où un contour net, sans liseré clair. Deux erreurs corrigées en route : une image Pillow créée depuis un tableau partage une mémoire en lecture seule (le remplissage était perdu), et un fond estimé par flou valait zéro loin du bord (un trou noir dans la joue).
+- **Cadrage** : il suit maintenant la tête (hauteur fixe à l’écran), quelle que soit la photo.
+- **Les cartes** : l’auréole se resserre autour de la tête (rayon 0,95 hauteur de tête) ; les dix projets deviennent des panneaux de verre dépoli courbés comme des tranches du cylindre de l’auréole, penchés avec elle, le panneau de devant au niveau du menton. Le verre montre le portrait flouté derrière lui (rendu petit à chaque image, flou par ses niveaux de détail, plié au bord), le projet incrusté, la lumière sur le bord.
+- **Performance** : la machine était très chargée pendant ces mesures (processeur à 50–80 % par d’autres programmes, la carte graphique partagée avec VS Code) ; les chiffres absolus ont varié de 35 à 58 images par seconde d’une mesure à l’autre. Mesuré en alternance dans la même session, avec et sans le verre (capture, profondeur, orbite) : aucune différence mesurable. La capture est faite au sixième de la résolution une image sur deux, la profondeur de la photo seulement pour la tête et le cou.

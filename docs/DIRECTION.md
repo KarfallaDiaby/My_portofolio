@@ -56,13 +56,69 @@ Un seul monde derrière toute la page, en points de lumière (80 000 sur ordinat
 
 | Section | État | Ce qu’on voit |
 | --- | --- | --- |
-| Accueil | 0 | Le monogramme : le K en points bleus, le D en points blancs, l’épure de construction qui s’allume (arc, graduations, diagonale à 45°, cotes). |
+| Accueil | 0 | Le portrait de Karfalla (voir plus bas). Sans la photo, le monogramme : le K en points bleus, le D en points blancs. |
 | À propos | 1 | Les points se dispersent en un tourbillon de poussière de graphite. |
 | Travaux | 2 | La colonne graduée (voir plus bas). |
 | Interfaces, Bientôt | 3 | Un rapporteur géant, gradué degré par degré, qui tourne un peu au défilement. |
-| Contact | 4 | Le monogramme se reforme avec son épure. |
+| Contact | 4 | Le monogramme se reforme avec son épure de construction (arc, graduations, diagonale à 45°, cotes). |
 
-Entre deux états, chaque point voyage avec un léger décalage et tourbillonne en route.
+Entre deux états, chaque point voyage avec un léger décalage et tourbillonne en route. Le site commence par la personne et finit par la signature.
+
+## L’accueil : l’orbite graduée
+
+Le site parle de Karfalla autant que de son travail. Comme dans la référence (une page d’accueil « Mindly » vue sur Pinterest), la personne est l’axe de la page et son travail gravite autour d’elle.
+
+**La composition**
+- **En haut, centré** : le titre sur deux lignes, deux voix (Mona Sans, puis le Didot d’« feeling. »), et la ligne du métier en dessous.
+- **Au centre, en bas** : le portrait, noir et blanc éditorial, la tête juste sous le titre, le corps fondu dans le bas de l’écran (au-dessus du bas sur téléphone).
+- **Autour de la tête, l’auréole** : un rapporteur de 360°, gradué tous les 2° (plus long tous les 10°, bleu tous les 30°), serré contre la tête (rayon : un peu moins d’une hauteur de tête) et incliné vers la caméra. Son avant passe sous la bouche, son arrière au-dessus de la tête ; il se dessine à l’arrivée et tourne lentement.
+- **Les dix projets y gravitent en panneaux de verre dépoli**, comme les cartes de la référence : chaque panneau est une tranche du cylindre de l’auréole, creusé du côté de la tête, penché avec l’anneau. À travers le verre, le portrait flouté et plié par l’épaisseur du bord ; dans le verre, le projet, incrusté comme une photo, avec une ombre douce. La lumière : le bord éclairé du côté haut-gauche, un voile laiteux, un reflet qui glisse, une pointe de bleu KD dans l’épaisseur. Un tour par minute. Ils passent derrière la tête (cachés par elle : la photo écrit sa profondeur) et devant le visage, au niveau du menton. Plus clairs devant, plus sombres derrière ; ceux du fond se tournent vers la caméra pour rester lisibles.
+- **Les satellites** : un sceau qui tourne (le monogramme au centre d’un petit rapporteur, « Designer graphique & UI/UX · Conakry · KD Design » en cercle), la pile des projets en bas à gauche (« 10 marques », comme les visages de la référence), le trait qui invite à descendre en bas à droite.
+- **Sur téléphone**, l’auréole devient une ellipse plus étroite (en largeur seulement) pour tenir dans l’écran ; les plaques sont un peu plus petites, leurs liens un peu plus grands que les plaques, pour le doigt.
+
+**Les gestes**
+- **Survoler un panneau** arrête l’orbite : il se tourne face au pointeur, se redresse, s’éclaire et son image ondule ; les autres reculent ; le curseur dit son nom, sa note sonne (la même que dans la colonne).
+- **Cliquer** ouvre le projet.
+- **Défiler** fait tourner l’auréole plus vite, puis la photo se déchire (le bas d’abord, le visage en dernier, un liseré bleu KD sur le bord) : ses points s’envolent et deviennent la poussière d’« À propos », l’auréole s’ouvre et projette les plaques. En remontant, tout revient.
+- **Le pointeur** fait s’effriter la photo là où il passe ; un clic l’ouvre en anneau.
+
+**La photo**
+- Un portrait généré par Gemini à partir des trois photos de Karfalla (noir et blanc, tête levée, yeux fermés, t-shirt noir, fond clair), détouré sur la machine par `scripts/cutout.py` (le fond clair et uni se retire par la luminosité ; le bord des cheveux est calculé à partir de leur couleur, sans liseré), puis étalonné par `scripts/portrait.py --mono` (ombres très légèrement bleutées, lumières vers le papier). Les points prennent les couleurs KD : bleu dans l’ombre, papier dans la lumière.
+- Le cadrage suit la tête : sa hauteur à l’écran est fixe (30 % sur ordinateur, 20 % sur téléphone), la photo s’y adapte. Une autre photo se cadre donc seule, une fois ses repères réglés.
+- Sources dans `_photos/`, jamais publiées ni versionnées.
+
+**Le portrait généré**
+- Outil : Gemini (modèle d’image de Google), avec les trois photos de Karfalla en référence d’identité, et la capture de la référence en référence de pose seulement.
+- Pose et angle (ceux de la référence, en plus « mode ») : **contre-plongée de trois quarts** (l’appareil à hauteur de poitrine, orienté vers le haut), la **tête renversée** d’environ 35°, le visage tourné de trois quarts vers la droite de l’image, les yeux fermés ; on voit le dessous de la mâchoire et tout le cou. Lumière de mode sculptée : une lumière principale dure en hauteur à droite, l’autre côté du visage dans l’ombre, un liseré blanc derrière à gauche. T-shirt noir, cadré à la poitrine, noir et blanc, fond clair uni (pour le détourage). Un premier essai de Gemini était pris à hauteur des yeux, presque de face, la tête à peine levée : statique, trop proche d’une photo d’identité.
+- Consigne complète (en anglais, plus précise pour les modèles d’image) :
+
+```text
+Create a photorealistic high-fashion editorial portrait of me, the man in the first three photos I uploaded, in black and white. Those photos are the only reference for my identity: keep my exact face — eyes, eyebrows, nose, lips, jawline, ears — my deep brown skin tone, my short dense black coily hair with its sharp shape-up hairline, my thin moustache and small chin beard. Do not beautify, slim, smooth or lighten my face, and do not change my age. The last image is only a reference for the pose: ignore its face, hair, background and interface.
+
+Camera: a low-angle three-quarter shot. The camera is at the height of my chest, about one metre from me, pointing up about 20 degrees, with an 85 mm portrait lens at f/5.6. From this angle we see the underside of my jaw and my whole neck.
+
+Pose: head thrown back about 35 degrees, chin lifted high, face turned 45 degrees towards the right side of the frame, towards the light; eyes closed, lips softly closed, jaw relaxed; neck long, its tendons and the line of the jaw clearly drawn. Shoulders turned about 20 degrees, the shoulder nearer the camera slightly lower. Calm, proud, inward.
+
+Light: fashion studio lighting. A hard key light from a beauty dish high and to the right sculpts the cheekbones and leaves a bright sheen on the forehead, the bridge of the nose and the cheekbone; the far side of the face falls into deep shadow (short lighting); a crisp white rim light from a strip box behind me on the left traces my jaw, neck and shoulder. Very little fill: high contrast.
+
+Clothing: a plain black heavyweight crew-neck t-shirt, no logo, no jewellery, no glasses, no hat.
+
+Framing: vertical, aspect ratio 4:5, chest-up. My head is centred horizontally; the top of my hair sits about 12 percent below the top edge; both shoulders are fully inside the frame with empty space on each side; the bottom edge cuts across the middle of my chest.
+
+Background: a seamless light grey paper backdrop, evenly lit, almost white; I stand far from it so no shadow falls on it; no objects.
+
+Style: luxury fashion campaign, black and white, rich deep blacks, crisp micro-contrast, glossy skin highlights, natural skin texture with visible pores, a very subtle film grain, shot on medium format. A real photograph, not an illustration. No text, no watermark, no border, no floating cards, no hands in the frame. High resolution.
+```
+
+- Pour reprendre un essai qui ressemble déjà à Karfalla, dans la même conversation : voir la partie 16 du rapport (« reprise »).
+- Corrections utiles, à envoyer à Gemini après le premier essai : voir la partie 16 du rapport.
+- Mise en place d’une nouvelle image : la déposer dans `_photos/`, puis `python scripts/cutout.py _photos/image.jpg _photos/portrait-ia.png` et `python scripts/portrait.py _photos/portrait-ia.png --mono --face=X,Y` (X, Y : centre du visage en pixels sur l’image), et régler dans `src/gl/portrait.ts` : `PORTRAIT.aspect` et `FACE_UV` (le script les affiche), `HEAD` (centre et hauteur de la tête, du haut des cheveux au menton, en fractions de l’image recadrée).
+
+**Technique et poids**
+- L’accueil charge environ 105 Ko d’images : le portrait (51 Ko, 24 Ko sur téléphone, téléchargé une fois : il sert d’image, de texture et de modèle pour les points) et dix petites images de 400 × 225 px (55 Ko en tout, `scripts/orbit.py` → `public/work/<projet>/orbit.webp`).
+- Le verre : le portrait est rendu à un sixième de la résolution, une image sur deux, dans une texture dont les niveaux de détail font le flou ; chaque panneau en lit trois points. La profondeur de la photo n’est calculée que pour la tête et le cou (rien ne passe derrière le reste du corps). Mesuré en alternance avec et sans verre : pas de différence mesurable.
+- La carte de déchirure est calculée une seule fois au démarrage, dans une texture de 256 px que la photo et les 80 000 points lisent : la calculer à chaque image (deux bruits par point) coûtait 6 images par seconde à la colonne sur une puce Intel.
+- Sans 3D : la même photo, fixe, au centre, avec le sceau et la pile.
 
 ## La colonne graduée (Travaux)
 

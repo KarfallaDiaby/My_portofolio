@@ -5,7 +5,7 @@ export const CITY = 'Conakry'
 export const COUNTRY = 'Guinée'
 
 // Headline: rigour and groove in one line, without ever saying it.
-export const HEADLINE = ['Des marques tracées', "à l’équerre.", 'Et au feeling.']
+export const HEADLINE = ["Des marques tracées à l’équerre.", 'Et au feeling.']
 export const INTRO =
   "Designer graphique et UI/UX à Conakry. J’imagine des identités visuelles et des interfaces, du symbole jusqu’au dernier écran."
 
