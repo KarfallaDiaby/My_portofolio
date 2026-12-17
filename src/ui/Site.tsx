@@ -58,8 +58,9 @@ export function Site() {
     const title = document.querySelector<HTMLElement>('.hero__title')
     const stretch = finePointer() && !reduced
     let lastV = ''
+    let atTop: boolean | null = null
 
-    const off = onTick(() => {
+    const off = onTick((_, dt) => {
       if (!marks.length) return
       // a section takes over when its top is near the top of the screen; the change
       // starts as soon as it enters the screen from below
@@ -71,6 +72,14 @@ export function Site() {
       const next = marks[i + 1]
       if (next && next.v !== v) v += (next.v - v) * clamp((scroll.y + vh - next.top) / (vh * 0.8), 0, 1)
       world.scene = v
+      // at the top, the portrait is the image (the still drawing steps aside when there is no 3D)
+      const top = scroll.y < scroll.vh * 0.5
+      if (top !== atTop) {
+        atTop = top
+        document.documentElement.classList.toggle('at-top', top)
+      }
+      // the sound follows the same story: one chord per state, wind with the speed
+      sound.frame(v, scroll.vel, dt)
       // the protractor turns a little while the index goes by
       const dial = marks.find(m => m.v === 3)
       world.dial = dial ? clamp(((scroll.y + vh * 0.5 - dial.top) / vh) * 0.05, -0.06, 0.2) : 0
@@ -85,10 +94,17 @@ export function Site() {
     })
 
     // the pointer, for the trail and the field around it; a press sends a ring
+    let last = { x: 0, y: 0, t: 0 }
     const move = (e: PointerEvent) => {
       world.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
       world.pointer.y = -((e.clientY / window.innerHeight) * 2 - 1)
       world.pointer.on = true
+      // the faster the pointer goes through the particles, the more they answer
+      if (e.pointerType === 'mouse') {
+        const dt = e.timeStamp - last.t
+        if (dt > 0 && dt < 200) sound.pointer(e.clientX / window.innerWidth, Math.hypot(e.clientX - last.x, e.clientY - last.y) / dt)
+        last = { x: e.clientX, y: e.clientY, t: e.timeStamp }
+      }
     }
     const leave = () => {
       world.pointer.on = false
@@ -102,8 +118,34 @@ export function Site() {
       world.pulse.x = world.pointer.x
       world.pulse.y = world.pointer.y
       world.pulse.t = performance.now() / 1000
-      if (window.scrollY < scroll.vh * 0.8) sound.clack(0.45)
+      sound.press(e.clientX / window.innerWidth)
     }
+
+    // every link and button answers the pointer (a graduation passes and the link sings its
+    // note, data-note) and the press (an acrylic tap and the same note, confirmed). Hover
+    // sounds only where there is a hover: not on touch screens.
+    const PRESSABLE = 'a, button, [role="button"], [data-cursor]'
+    const noteOf = (el: Element) => {
+      const n = el.getAttribute('data-note')
+      return n === null ? null : Number(n)
+    }
+    let over: Element | null = null
+    const hover = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      const el = (e.target as Element).closest?.(PRESSABLE) ?? null
+      if (el === over) return
+      const x = e.clientX / window.innerWidth
+      if (over && !over.closest('[data-sound="off"]')) sound.leave(x)
+      over = el
+      if (el && !el.closest('[data-sound="off"]')) sound.hover(x, noteOf(el))
+    }
+    const tap = (e: MouseEvent) => {
+      const el = (e.target as Element).closest?.(PRESSABLE)
+      if (!el || el.closest('[data-sound="off"], [data-click="off"]')) return
+      sound.click(e.detail ? e.clientX / window.innerWidth : 0.5, noteOf(el))
+    }
+    window.addEventListener('pointerover', hover, { passive: true })
+    document.addEventListener('click', tap, true)
     window.addEventListener('pointermove', move, { passive: true })
     window.addEventListener('pointerdown', down, { passive: true })
     window.addEventListener('pointerup', up, { passive: true })
@@ -123,6 +165,8 @@ export function Site() {
       window.removeEventListener('pointercancel', leave)
       document.documentElement.removeEventListener('pointerleave', leave)
       window.removeEventListener('blur', leave)
+      window.removeEventListener('pointerover', hover)
+      document.removeEventListener('click', tap, true)
     }
   }, [])
 

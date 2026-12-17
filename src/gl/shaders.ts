@@ -53,6 +53,55 @@ float snoise(vec3 v) {
 }
 `
 
+/**
+ * The portrait tears apart along a map: d(uv) is the moment (0 to 1) when each place of the
+ * photo lets go. The bottom goes first, the face last; the edge is torn by noise.
+ * The map is worked out once, into a small texture (dissolveBakeFrag): the photo and the
+ * points read the same texture, so a point leaves exactly when the piece of photo above it
+ * disappears, and nobody pays for the noise every frame (80 000 points, two noise each,
+ * cost the column 6 images a second on the Intel chip).
+ */
+export const dissolveBakeVert = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`
+
+export const dissolveBakeFrag = /* glsl */ `
+uniform vec2 uFaceHead;
+varying vec2 vUv;
+${noise}
+void main() {
+  vec2 uv = vUv;
+  float n = snoise(vec3(uv * 3.2, 1.7)) * 0.5 + snoise(vec3(uv * 9.0, 4.2)) * 0.18;
+  vec2 h = (uv - uFaceHead) * vec2(1.0, 0.8);
+  float head = 1.0 - smoothstep(0.0, 0.5, length(h));
+  float d = clamp(0.06 + 0.55 * uv.y + 0.3 * head + 0.2 * n, 0.0, 1.0);
+  // and a fine grain, for the crumbs of the torn edge
+  float grain = snoise(vec3(uv * 46.0, 2.3)) * 0.5 + 0.5;
+  gl_FragColor = vec4(d, grain, 0.0, 1.0);
+}
+`
+
+const dissolve = /* glsl */ `
+// r: when each place of the photo lets go; g: a grain
+uniform sampler2D uDissolve;
+// how fast the photo tears with the scroll: torn through at scene 1.0 / TEAR + a little
+#define TEAR 1.6
+float faceD(vec2 uv) {
+  return texture2D(uDissolve, uv).r;
+}
+// how much of the photo still holds at a place: it develops at the arrival (develop goes
+// from 0 to 1) and tears as the page scrolls (scene from 0 to about 0.6)
+float faceHold(float d, float scene, float develop) {
+  float out_ = smoothstep(-0.015, 0.015, d - scene * TEAR);
+  float in_ = 1.0 - smoothstep(-0.015, 0.015, d - (develop * 1.3 - 0.15));
+  return out_ * in_;
+}
+`
+
 /* ---------------------------------------------------------------- points */
 
 export const pointsVert = /* glsl */ `
@@ -87,6 +136,10 @@ uniform float uTwist;
 uniform float uShield;
 // the largest a point may be on screen (CSS px): a bead brushing past the lens costs a lot
 uniform float uMaxPoint;
+// the portrait: 1 when it takes the place of the monogram at the start of the world
+uniform float uFace;
+uniform vec4 uFaceRect;
+uniform float uDevelop;
 
 attribute vec3 aDust;
 attribute vec3 aCol;
@@ -94,12 +147,15 @@ attribute vec3 aArc;
 attribute vec4 aRand;
 attribute float aGroup;
 attribute vec4 aKind;
+attribute vec3 aFace;
+attribute vec3 aFaceC;
 
 varying vec3 vColor;
 varying float vAlpha;
 varying float vBead;
 
 ${noise}
+${dissolve}
 
 float ease(float t) { return t * t * (3.0 - 2.0 * t); }
 // weight of the move from state i to i + 1, a little staggered for each point
@@ -199,11 +255,17 @@ void main() {
   vec3 col3 = aCol;
   if (uScene > 1.0 && uScene < 3.0) col3 = column(t, cCol, sCol, fCol);
 
-  float w1 = stage(uScene, 0.0, r);
+  // the portrait: each point leaves when the piece of photo above it tears
+  vec2 fuv = (aFace.xy - uFaceRect.xy) / uFaceRect.zw + 0.5;
+  float fd = faceD(fuv);
+  float lp = ease(clamp((uScene * TEAR - fd) / 0.4, 0.0, 1.0));
+
+  float w1 = mix(stage(uScene, 0.0, r), lp, uFace);
   float w2 = stage(uScene, 1.0, r);
   float w3 = stage(uScene, 2.0, r);
   float w4 = stage(uScene, 3.0, r);
-  vec3 p = mix(position, dust, w1);
+  // the start: the portrait (or the monogram), the end: the monogram
+  vec3 p = mix(mix(position, aFace, uFace), dust, w1);
   p = mix(p, col3, w2);
   p = mix(p, arc, w3);
   p = mix(p, position, w4);
@@ -218,7 +280,7 @@ void main() {
   float fly = 4.0 * max(max(w1 * (1.0 - w1), w2 * (1.0 - w2)), max(w3 * (1.0 - w3), w4 * (1.0 - w4)));
   fly += 4.0 * a * (1.0 - a);
   float loose = w1 * (1.0 - w2);
-  float amp = 0.07 + 1.5 * loose + 2.4 * fly + (aGroup > 1.5 ? 0.9 * mono : 0.0);
+  float amp = 0.07 + 1.5 * loose + 2.4 * fly + (aGroup > 1.5 ? 0.9 * mono * (1.0 - uFace * (1.0 - w1)) : 0.0);
   vec3 q = p * 0.11 + vec3(0.0, 0.0, t * 0.05);
   p += vec3(snoise(q), snoise(q + vec3(31.4, -7.2, 4.1)), snoise(q + vec3(-11.7, 3.3, 17.9))) * amp * uMotion;
 
@@ -256,7 +318,9 @@ void main() {
   float fMono = aGroup > 1.5 ? 1.0 : 0.1;
   // in the dust, only one point in four is free to grow, the others stay fine
   float fDust = (aGroup > 1.5 || aRand.w > 0.8) ? 1.0 : 0.22;
-  float free = mix(fMono, fDust, w1);
+  // the points of the portrait are fine, a few of them a little larger
+  float fFace = aRand.w > 0.9 ? 0.5 : 0.14;
+  float free = mix(mix(fMono, fFace, uFace), fDust, w1);
   free = mix(free, fCol, w2);
   free = mix(free, 0.1, w3);
   free = mix(free, fMono, w4);
@@ -275,7 +339,7 @@ void main() {
   vec3 cDust = mix(uPaper * 0.7, uBlue * 1.8, step(0.6, aRand.z));
   cDust = mix(cDust, uSienna * 1.4, step(0.94, aRand.z));
   vec3 cArc = (aKind.y > 0.5 && aKind.y < 1.5) ? uBlue * 2.0 : uPaper * 0.9;
-  vec3 col = mix(cMono, cDust, w1);
+  vec3 col = mix(mix(cMono, aFaceC, uFace), cDust, w1);
   col = mix(col, cCol, w2);
   col = mix(col, cArc, w3);
   col = mix(col, cMono, w4);
@@ -293,6 +357,12 @@ void main() {
   alpha *= mix(1.0, 0.58, w1 * (1.0 - w2)) * mix(1.0, 0.62, w3 * (1.0 - w4));
   // the large beads are quieter, so they give depth without covering the drawing
   alpha *= mix(1.0, 0.75, vBead);
+  // under the photo, the points of the portrait hide; they show where it has torn, where the
+  // pointer crumbles it and where a press goes through
+  float reveal = clamp(ink * 2.4 + ring * 2.2, 0.0, 1.0);
+  alpha *= 1.0 - uFace * faceHold(fd, uScene, uDevelop) * (1.0 - reveal);
+  // and they shine as they leave
+  alpha *= 1.0 + uFace * 1.2 * lp * (1.0 - lp) * 4.0 * (1.0 - w2);
   vAlpha = alpha * smoothstep(0.0, 0.25, uIntro);
   // a point nobody can see is not drawn at all: no pixels to fill
   if (vAlpha < 0.01) gl_PointSize = 0.0;
@@ -523,3 +593,245 @@ void main() {
   #include <colorspace_fragment>
 }
 `
+
+/* ------------------------------------------------------------ the portrait */
+
+export const faceVert = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`
+
+export const faceFrag = /* glsl */ `
+uniform sampler2D uMap;
+uniform float uScene;
+uniform float uFace;
+uniform float uDevelop;
+uniform float uTime;
+uniform sampler2D uTrail;
+uniform float uTrailOn;
+uniform vec2 uRes;
+uniform vec3 uPulse;
+uniform float uAspect;
+uniform vec3 uBlue;
+uniform vec3 uSienna;
+varying vec2 vUv;
+
+${dissolve}
+
+void main() {
+#ifdef DEPTH_PREPASS
+  // only the head and the neck: nothing of the orbit passes behind the rest of the body
+  if (vUv.y < 0.55) discard;
+#endif
+  vec4 tex = texture2D(uMap, vUv);
+  if (tex.a < 0.01) discard;
+  float d = faceD(vUv);
+  float hold = faceHold(d, uScene, uDevelop);
+
+  // the pointer crumbles it, a press goes through it (the same trail and ring as the points)
+  vec2 suv = gl_FragCoord.xy / uRes;
+  float ink = texture2D(uTrail, suv).b * uTrailOn;
+  vec2 dp = suv * 2.0 - 1.0 - uPulse.xy;
+  dp.x *= uAspect;
+  float ring = exp(-pow((length(dp) - uPulse.z * 1.5) * 6.0, 2.0)) * exp(-uPulse.z * 1.6);
+  float grain = texture2D(uDissolve, vUv + vec2(uTime * 0.013, uTime * 0.007)).g;
+  hold *= 1.0 - smoothstep(0.2, 0.55, ink * 1.8 + ring * 1.6 - grain * 0.3);
+
+  // the torn edge: a thin line of light where the photo comes apart (or develops)
+  float dev = uDevelop * 1.3 - 0.15;
+  float edge = (1.0 - smoothstep(0.0, 0.022, abs(d - uScene * TEAR))) * step(0.004, uScene);
+  edge = max(edge, (1.0 - smoothstep(0.0, 0.022, abs(d - dev))) * (1.0 - step(1.12, dev)));
+  // KD blue, with a rare spark of sienna
+  vec3 glow = mix(uBlue * 1.7, uSienna * 2.0, smoothstep(0.78, 0.9, grain));
+
+  float a = tex.a * hold;
+#ifdef DEPTH_PREPASS
+  // the depth of the photo, where it is solid: what turns behind the head is hidden there
+  if (a * uFace < 0.5) discard;
+  gl_FragColor = vec4(0.0);
+#else
+  vec3 col = tex.rgb + glow * edge;
+  a = max(a, edge * tex.a * 0.95);
+  gl_FragColor = vec4(col, a * uFace);
+  #include <colorspace_fragment>
+#endif
+}
+`
+
+/* ----------------------------------------------------------- the orbit ring */
+
+// The halo of the hero: a 360° protractor (two circles, a graduation every 2°, longer every
+// 10°, blue every 30°), tilted around the head. It draws itself on arrival; its back is
+// quieter than its front.
+export const ringVert = /* glsl */ `
+attribute float aT;
+attribute float aKind;
+uniform float uR;
+varying float vT;
+varying float vKind;
+varying float vFront;
+void main() {
+  vT = aT;
+  vKind = aKind;
+  vFront = position.z / uR;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`
+
+export const ringFrag = /* glsl */ `
+uniform float uDraw;
+uniform float uFade;
+uniform vec3 uBlue;
+uniform vec3 uPaper;
+varying float vT;
+varying float vKind;
+varying float vFront;
+void main() {
+  if (vT > uDraw) discard;
+  bool major = vKind > 2.5;
+  vec3 c = major ? uBlue * 2.0 : uPaper;
+  float a = vKind < 0.5 ? 0.42 : (vKind < 1.5 ? 0.32 : (vKind < 2.5 ? 0.55 : 0.95));
+  // the front of the ring is lit, its back is in the shade of the head
+  a *= 0.35 + 0.65 * smoothstep(-1.0, 0.7, vFront);
+  // the tip of the needle that draws it
+  a += exp(-abs(vT - uDraw) * 90.0) * step(uDraw, 0.999) * 0.8;
+  gl_FragColor = vec4(c, a * uFade);
+  #include <colorspace_fragment>
+}
+`
+
+/* ---------------------------------------------------------- the glass panes */
+
+// The projects of the orbit, as panes of frosted glass curved around the head (a slice of a
+// cylinder, like the cards of the reference). Through the glass: what is behind it (the
+// portrait and the night, rendered small each frame and blurred by its mipmaps), bent at the
+// thick rim. In the glass: the project, set in like a photo, with rounded corners.
+export const glassVert = /* glsl */ `
+uniform float uCurve;
+uniform float uBend;
+varying vec2 vUv;
+varying vec3 vN;
+void main() {
+  vUv = uv;
+  vec3 p = position;
+  // the pane wraps around the head: uCurve = width² / (2 × radius), signed so it is always
+  // hollow on the side of the head
+  p.z -= uCurve * p.x * p.x;
+  p.y += sin(uv.x * 3.14159265) * uBend;
+  vN = normalize(normalMatrix * vec3(2.0 * uCurve * p.x, 0.0, 1.0));
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}
+`
+
+export const glassFrag = /* glsl */ `
+uniform sampler2D uTex;
+uniform sampler2D uBack;
+uniform vec2 uRes;
+uniform vec2 uPlane;
+uniform vec3 uTone;
+uniform vec3 uBlue;
+uniform vec3 uPaper;
+uniform float uReveal;
+uniform float uLoaded;
+uniform float uHover;
+uniform vec2 uMouse;
+uniform float uDim;
+uniform float uFade;
+uniform float uTime;
+uniform float uGlint;
+varying vec2 vUv;
+varying vec3 vN;
+
+// signed distance to a rounded box (negative inside), and the outward normal of its edge
+float box(vec2 p, vec2 b, float r, out vec2 n) {
+  vec2 q = abs(p) - b + r;
+  if (q.x > 0.0 && q.y > 0.0) n = normalize(q) * sign(p);
+  else n = q.x > q.y ? vec2(sign(p.x), 0.0) : vec2(0.0, sign(p.y));
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+// what is behind the glass, frosted: three taps on a small mip of the captured background
+vec3 frost(vec2 suv) {
+  vec2 k = vec2(1.0, uRes.x / uRes.y) * 0.01;
+  vec3 c = texture2D(uBack, suv, 1.6).rgb * 0.4;
+  c += texture2D(uBack, suv + vec2(0.87, 0.5) * k, 1.6).rgb * 0.3;
+  c += texture2D(uBack, suv + vec2(-0.87, -0.5) * k, 1.6).rgb * 0.3;
+  return c;
+}
+
+void main() {
+  vec2 uv = vUv;
+  vec3 N = normalize(vN);
+  // seen from behind, the glass shows the project the other way round, like real glass
+  if (!gl_FrontFacing) {
+    uv.x = 1.0 - uv.x;
+    N = -N;
+  }
+  float pa = uPlane.x / uPlane.y;
+  vec2 p = (uv - 0.5) * vec2(pa, 1.0);
+  vec2 n2;
+  float d = box(p, vec2(pa * 0.5, 0.5), 0.13, n2);
+  float aa = max(fwidth(d), 1e-4);
+  float shape = 1.0 - smoothstep(-aa, aa, d);
+
+  // the reveal: a protractor needle turns from the bottom left corner, as on the plates
+  float ang = atan(uv.y, uv.x * pa) / 1.5707963;
+  float front = uReveal * 1.25;
+  float shown = 1.0 - smoothstep(front - 0.02, front, ang);
+  float needle = exp(-abs(ang - front) * 140.0) * step(0.001, uReveal) * (1.0 - smoothstep(0.86, 1.0, uReveal));
+  float alpha = max(shown, needle) * shape * uFade;
+  if (alpha < 0.01) discard;
+
+  // the glass: the background, frosted, bent by the thickness at the rim and by the curve
+  float rim = 1.0 - clamp(-d / 0.1, 0.0, 1.0);
+  vec2 suv = gl_FragCoord.xy / uRes;
+  suv += n2 * pow(rim, 2.0) * vec2(1.0, uRes.x / uRes.y) * 0.018 + N.xy * 0.012;
+  // frosted glass: the background, a little lighter, with a milky veil that thickens towards
+  // the bottom, and the colour of the identity in the glass
+  vec3 col = frost(suv) * 1.1 + uPaper * (0.05 + 0.05 * (0.5 - p.y)) + uTone * 0.07;
+
+  // the project, set into the glass with a margin
+  float m = 0.1;
+  vec2 ib = vec2(pa * 0.5 - m, 0.5 - m);
+  vec2 n3;
+  float di = box(p, ib, 0.075, n3);
+  float inImg = 1.0 - smoothstep(-aa, aa, di);
+  vec2 iuv = p / (ib * 2.0) + 0.5;
+  // the 16:9 picture covers the inset
+  float ia = ib.x / ib.y;
+  vec2 k = vec2(1.0);
+  if (ia > 1.7778) k.y = 1.7778 / ia;
+  else k.x = ia / 1.7778;
+  vec2 tuv = (iuv - 0.5) * k * (1.0 - 0.05 * uHover) + 0.5;
+  // under the pointer, the picture ripples a little
+  vec2 dm = (uv - uMouse) * vec2(pa, 1.0);
+  float dl = length(dm);
+  tuv += normalize(dm + 1e-5) * sin(dl * 34.0 - uTime * 5.0) * 0.003 * uHover * exp(-dl * 3.0);
+  vec3 img = mix(uTone, texture2D(uTex, tuv).rgb, uLoaded);
+  // a soft shadow of the picture on the glass under it
+  col *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.06, di)) * (1.0 - inImg);
+  col = mix(col, img, inImg * 0.96);
+  // quieter behind the head, brighter in front and under the pointer
+  col *= uDim;
+  // the sheen of the glass: lighter at the top, as if lit from above
+  col += uPaper * 0.07 * smoothstep(0.1, 0.5, p.y) * (1.0 - inImg * 0.6);
+
+  // the light on the glass: the rim lit from the top left, a glow on the panes seen at an
+  // angle, a soft streak sliding across, a thin bright seam around the picture, a hint of
+  // KD blue in the thickness
+  float lit = dot(n2, normalize(vec2(-0.55, 0.85)));
+  col += uPaper * pow(rim, 4.0) * (0.18 + 0.5 * max(lit, 0.0));
+  col += uPaper * pow(1.0 - abs(N.z), 3.0) * 0.22;
+  float streak = exp(-pow((p.x * 0.75 + p.y * 0.55 - uGlint) / 0.2, 2.0));
+  col += uPaper * streak * (0.07 + 0.08 * uHover);
+  col += uPaper * (1.0 - smoothstep(0.0, aa * 2.0, abs(di))) * 0.22;
+  col += uBlue * pow(rim, 3.0) * 0.16;
+  col = mix(col, uBlue * 1.4, needle);
+  gl_FragColor = vec4(col, alpha);
+  #include <colorspace_fragment>
+}
+`
+

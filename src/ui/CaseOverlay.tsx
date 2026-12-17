@@ -41,6 +41,7 @@ export function CaseOverlay() {
   const closeBtn = useRef<HTMLButtonElement>(null)
   const opener = useRef<Element | null>(null)
   const fromPage = useRef(false)
+  const wasShown = useRef(false)
   const syncRef = useRef<() => void>(() => {})
 
   useEffect(() => {
@@ -69,9 +70,14 @@ export function CaseOverlay() {
     const rest = shown ? setTimeout(() => (world.paused = true), 1000) : undefined
     if (!shown) world.paused = false
     if (shown) {
-      sound.swoosh()
+      sound.open()
+      wasShown.current = true
       closeBtn.current?.focus({ preventScroll: true })
-    } else if (opener.current instanceof HTMLElement) {
+    } else if (wasShown.current) {
+      wasShown.current = false
+      sound.close()
+    }
+    if (!shown && opener.current instanceof HTMLElement) {
       opener.current.focus({ preventScroll: true })
       opener.current = null
     }
@@ -200,7 +206,6 @@ export function CaseOverlay() {
               onClick={e => {
                 // stay on one history entry while browsing projects
                 e.preventDefault()
-                sound.tick()
                 history.replaceState(null, '', `#projet/${next.slug}`)
                 syncRef.current()
               }}

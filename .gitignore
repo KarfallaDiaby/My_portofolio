@@ -5,3 +5,6 @@ out
 next-env.d.ts
 .DS_Store
 .env*
+
+# personal source photos (never published)
+_photos/

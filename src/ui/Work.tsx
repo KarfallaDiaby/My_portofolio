@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PROJECTS, type Project } from '@/content/projects'
 import { onTick, scroll, scrollTo } from '@/lib/scroll'
-import { sound } from '@/lib/sound'
+import { projectNote, sound } from '@/lib/sound'
 import { world } from '@/gl/state'
 import { Frame } from './Frame'
 
@@ -42,6 +42,7 @@ export function Work() {
     window.addEventListener('resize', measure)
     world.hotEl = hot.current
     let last = -1
+    let grad = -1
     let wasIn = false
     const off = onTick(() => {
       const { top, height } = geo.current
@@ -53,10 +54,16 @@ export function Work() {
         wasIn = inside
         html.classList.toggle('in-work', inside)
       }
+      // four graduations between two projects: the dial clicks as the column turns
+      const g = Math.floor(world.work * 4)
+      if (g !== grad) {
+        if (grad >= 0 && inside) sound.tick(Math.sin(world.work * 0.628) * 0.5, 0.7)
+        grad = g
+      }
       const i = Math.round(world.work)
       if (i !== last) {
-        // a new project in front: the world takes its colour, a pencil tap if the sound is on
-        if (last >= 0 && inside) sound.tick()
+        // a new project in front: the world takes its colour, the column plays its note
+        if (last >= 0 && inside) sound.pose(i, N, Math.sin(i * 0.628) * 0.5, i > last ? 1 : -1)
         last = i
         setActive(i)
         html.style.setProperty('--work-tone', PROJECTS[i].tone)
@@ -84,7 +91,7 @@ export function Work() {
   }
 
   const choose = (id: string) => {
-    sound.tick()
+    sound.ratchet(4)
     setCat(id)
     const test = CATS.find(c => c.id === id)!.test
     if (!test(PROJECTS[active])) {
@@ -105,15 +112,15 @@ export function Work() {
       style={{ '--n': N } as React.CSSProperties}
     >
       <div className="work__pin">
-        <div className="work__cats" role="group" aria-label="Catégories">
-          {CATS.map(c => (
-            <button key={c.id} type="button" className={cat === c.id ? 'is-on' : ''} aria-pressed={cat === c.id} onClick={() => choose(c.id)}>
+        <div className="work__cats" data-click="off" role="group" aria-label="Catégories">
+          {CATS.map((c, k) => (
+            <button key={c.id} type="button" data-note={k * 2} className={cat === c.id ? 'is-on' : ''} aria-pressed={cat === c.id} onClick={() => choose(c.id)}>
               {c.label}
             </button>
           ))}
         </div>
 
-        <a className="work__name" key={p.slug} href={`#projet/${p.slug}`}>
+        <a className="work__name" key={p.slug} href={`#projet/${p.slug}`} data-note={projectNote(active, N)}>
           <span className="work__n mono">{pad(active + 1)}</span>
           <span className="work__t">{p.title}</span>
         </a>
@@ -125,6 +132,7 @@ export function Work() {
               <li key={q.slug}>
                 <a
                   href={`#projet/${q.slug}`}
+                  data-note={projectNote(i, N)}
                   className={`${i === active ? 'is-on' : ''} ${matches[i] ? '' : 'is-off'}`}
                   aria-current={i === active ? 'true' : undefined}
                   onMouseEnter={() => (world.hot = i)}
@@ -144,7 +152,7 @@ export function Work() {
 
         {/* the cover, shown only when the column cannot be drawn */}
         <Frame key={`c${p.slug}`} media={p.card ?? p.media[p.cover]} tone={p.tone} thumb sizes="(min-width: 900px) 30vw, 70vw" className="work__cover" />
-        <a ref={hot} className="work__hot" href={`#projet/${p.slug}`} data-cursor="Voir" aria-hidden tabIndex={-1} />
+        <a ref={hot} className="work__hot" href={`#projet/${p.slug}`} data-note={projectNote(active, N)} data-cursor="Voir" aria-hidden tabIndex={-1} />
       </div>
     </section>
   )

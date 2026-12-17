@@ -49,11 +49,17 @@ html.is-locked {
   overflow: hidden;
 }
 
+html {
+  /* only the cuts that exist: no fake bold, no fake italic */
+  font-synthesis: none;
+}
+
 body {
   margin: 0;
   background: var(--night);
   color: var(--paper);
   font: 400 16px/1.55 var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.004em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -125,10 +131,22 @@ ul {
   padding-inline: var(--gutter);
 }
 
+/* the feeling: Imbue, a narrow Didone, upright, for the one word that carries the emotion */
+.serif {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: normal;
+  font-weight: 300;
+  font-variation-settings: 'opsz' 100;
+  font-size: 1.12em;
+  letter-spacing: -0.01em;
+  color: var(--blue);
+  text-shadow: 0 0 36px rgba(82, 113, 255, 0.4);
+}
+
 .mono {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -140,7 +158,7 @@ ul {
   gap: 10px;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--paper-2);
@@ -181,7 +199,7 @@ ul {
   color: var(--ink);
   font-family: var(--font-mono), monospace;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -391,6 +409,70 @@ main,
   font-variant-numeric: tabular-nums;
 }
 
+.intro__ask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(64px, 11vh, 120px);
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  animation: fadeUp 0.9s var(--ease) both;
+}
+
+.intro__enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 28px 15px 24px;
+  border: 1px solid rgba(239, 237, 232, 0.28);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 450;
+  font-variation-settings: 'wdth' 108;
+  letter-spacing: 0;
+  transition: background 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s;
+}
+
+.intro__enter:hover,
+.intro__enter:focus-visible {
+  background: var(--paper);
+  color: var(--night);
+  border-color: var(--paper);
+}
+
+.intro__wave {
+  width: 30px;
+  height: 14px;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 72 28;
+  animation: wave 2.4s linear infinite;
+}
+
+@keyframes wave {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.intro__mute {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  padding: 6px 2px;
+  transition: color 0.3s;
+}
+
+.intro__mute:hover,
+.intro__mute:focus-visible {
+  color: var(--paper);
+}
+
 .intro__needle {
   position: absolute;
   left: 0;
@@ -439,9 +521,10 @@ main,
 }
 
 .hd__name {
-  font-weight: 600;
+  font-weight: 500;
+  font-variation-settings: 'wdth' 108;
   font-size: 15px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
 }
 
 .kdmark {
@@ -459,7 +542,7 @@ main,
 .hd__burger {
   font-family: var(--font-mono), monospace;
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -512,40 +595,15 @@ main,
   padding: 6px 0;
 }
 
-.bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 11px;
+.scope {
+  display: block;
+  color: var(--mute);
+  transition: color 0.3s;
 }
 
-.bars i {
-  width: 2px;
-  height: 3px;
-  background: currentColor;
-  transition: height 0.3s;
-}
-
-.hd__sound.is-on .bars i {
-  background: var(--blue);
-  animation: bar 0.9s ease-in-out infinite alternate;
-}
-
-.hd__sound.is-on .bars i:nth-child(2) {
-  animation-delay: -0.35s;
-}
-
-.hd__sound.is-on .bars i:nth-child(3) {
-  animation-delay: -0.6s;
-}
-
-@keyframes bar {
-  from {
-    height: 3px;
-  }
-  to {
-    height: 11px;
-  }
+.hd__sound.is-on .scope,
+.hd__sound:hover .scope {
+  color: var(--blue);
 }
 
 .hd__burger {
@@ -572,12 +630,12 @@ main,
   display: flex;
   align-items: baseline;
   gap: 14px;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 640;
-  font-variation-settings: 'wdth' 78;
-  font-size: clamp(48px, 15vw, 96px);
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 300;
+  font-variation-settings: 'wdth' 112;
+  font-size: clamp(44px, 13vw, 92px);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
   animation: menuIn 0.7s var(--ease) both;
   animation-delay: calc(var(--i) * 60ms);
 }
@@ -595,38 +653,66 @@ main,
 
 /* -------------------------------------------------------------------- hero */
 
+/* As in the reference, the person is the axis: the title on top, centred, the portrait under
+   it with the projects turning around the head (3D), satellites in the corners. */
 .hero {
   position: relative;
   min-height: 100svh;
 }
 
+/* the portrait: drawn by the 3D world; this image is what it loads, and the still version */
+.hero__portrait {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero__portrait img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: auto;
+  height: min(70svh, 820px);
+  transform: translateX(-42%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+
+.js .hero__portrait img {
+  opacity: 0;
+}
+
+.no-gl .hero__portrait img {
+  opacity: 1;
+}
+
 .hero__ui {
   position: relative;
   min-height: 100svh;
-  padding: calc(var(--header) + 28px) var(--gutter) 56px;
+  padding: calc(var(--header) + 3vh) var(--gutter) 28px;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  text-align: center;
   pointer-events: none;
 }
 
-.hero__kicker {
-  color: var(--paper-2);
-}
-
 .hero__title {
-  align-self: end;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 650;
-  font-size: clamp(44px, 6.4vw, 124px);
-  line-height: 0.9;
-  letter-spacing: -0.028em;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 300;
+  font-size: clamp(34px, 4.5vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
   color: var(--paper);
+  text-wrap: balance;
 }
 
 .hero__line {
   display: block;
   overflow: hidden;
-  padding: 0 0.08em 0.07em 0;
+  padding: 0 0.04em 0.07em;
   margin-bottom: -0.07em;
 }
 
@@ -634,18 +720,25 @@ main,
   display: inline-block;
 }
 
-.hero__title .l1,
-.hero__title .l2 {
-  font-variation-settings: 'wdth' calc(74 + var(--v, 0) * 24);
+.hero__title .hero__line {
+  /* the letters widen a little with the speed of the scroll */
+  font-variation-settings: 'wdth' calc(108 + var(--v, 0) * 14);
 }
 
-.hero__title .l3 {
-  font-style: italic;
-  font-weight: 520;
-  font-variation-settings: 'wdth' calc(116 - var(--v, 0) * 20);
-  letter-spacing: -0.035em;
-  color: var(--blue);
-  text-shadow: 0 0 40px rgba(82, 113, 255, 0.45);
+.hero__title .l2 {
+  /* room for the tall strokes of the Didone */
+  padding-top: 0.12em;
+  margin-top: -0.12em;
+}
+
+.hero__title .serif {
+  font-size: 1.16em;
+  letter-spacing: -0.005em;
+}
+
+.hero__kicker {
+  margin-top: 18px;
+  color: var(--paper-2);
 }
 
 .js:not(.is-in) .hero__line > span {
@@ -657,28 +750,29 @@ main,
 }
 
 .is-in .hero__line.l2 > span {
-  animation-delay: 0.08s;
-}
-
-.is-in .hero__line.l3 > span {
-  animation-delay: 0.16s;
+  animation-delay: 0.1s;
 }
 
 @keyframes lineIn {
   from {
     transform: translateY(108%);
-    font-variation-settings: 'wdth' 50;
+    font-variation-settings: 'wdth' 75;
   }
 }
 
 .js:not(.is-in) .hero__kicker,
-.js:not(.is-in) .hero__down {
+.js:not(.is-in) .hero__foot,
+.js:not(.is-in) .seal {
   opacity: 0;
 }
 
-.is-in .hero__kicker,
-.is-in .hero__down {
+.is-in .hero__kicker {
   animation: fadeUp 1.2s 0.35s var(--ease) both;
+}
+
+.is-in .hero__foot,
+.is-in .seal {
+  animation: fadeUp 1.2s 1.1s var(--ease) both;
 }
 
 @keyframes fadeUp {
@@ -688,10 +782,71 @@ main,
   }
 }
 
+/* the satellites at the bottom: the projects (as the faces of the reference), the way down */
+.hero__foot {
+  grid-row: 4;
+  justify-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.hero__stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+  color: var(--paper-2);
+  transition: color 0.3s;
+}
+
+.hero__stack:hover {
+  color: var(--paper);
+}
+
+.hero__faces {
+  display: inline-flex;
+}
+
+.hero__faces img,
+.hero__faces i {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--night);
+  margin-left: -9px;
+  transition: transform 0.4s var(--ease);
+}
+
+.hero__faces img:first-child {
+  margin-left: 0;
+}
+
+.hero__faces i {
+  display: grid;
+  place-items: center;
+  font: 400 10px/1 var(--font-mono), monospace;
+  font-style: normal;
+  color: var(--paper);
+  background: var(--blue);
+}
+
+.hero__stack:hover .hero__faces img:nth-child(2) {
+  transform: translateX(4px);
+}
+
+.hero__stack:hover .hero__faces img:nth-child(3) {
+  transform: translateX(8px);
+}
+
+.hero__stack:hover .hero__faces img:nth-child(4),
+.hero__stack:hover .hero__faces i {
+  transform: translateX(12px);
+}
+
 /* « go down »: a hairline with a point of light running along it, no words */
 .hero__down {
-  justify-self: start;
-  margin-top: 36px;
   width: 44px;
   height: 64px;
   display: grid;
@@ -730,6 +885,88 @@ main,
   background: linear-gradient(to bottom, transparent, var(--paper));
 }
 
+/* the seal: a small protractor whose ring of graduations and words turns */
+.seal {
+  position: absolute;
+  right: 12vw;
+  top: 42svh;
+  width: clamp(96px, 8.4vw, 132px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.seal__ring {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: spin 32s linear infinite;
+}
+
+.seal__ring circle {
+  fill: none;
+  stroke: rgba(239, 237, 232, 0.22);
+  stroke-width: 0.6;
+}
+
+.seal__ring line {
+  stroke: rgba(239, 237, 232, 0.4);
+  stroke-width: 0.6;
+}
+
+.seal__ring line.seal__major {
+  stroke: var(--blue);
+  stroke-width: 0.9;
+}
+
+.seal__ring text {
+  font: 400 8.6px/1 var(--font-mono), monospace;
+  letter-spacing: 0.08em;
+  fill: rgba(239, 237, 232, 0.78);
+}
+
+.seal__mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  filter: drop-shadow(0 0 12px rgba(82, 113, 255, 0.45));
+}
+
+.seal__mark .kdmark {
+  width: 34%;
+  height: 34%;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* the links over the plates of the orbit: moved by the 3D world, invisible */
+.orbit {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.orbit__hot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 100px;
+  transform-origin: 0 0;
+  visibility: hidden;
+  pointer-events: auto;
+}
+
+.no-gl .orbit {
+  display: none;
+}
+
 /* ---------------------------------------------------------------- sections */
 
 /* about: one sentence while the dust turns */
@@ -757,21 +994,23 @@ main,
 
 .about__lead {
   max-width: 21ch;
-  font-size: clamp(30px, 4vw, 66px);
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-  font-weight: 450;
+  font-size: clamp(30px, 4vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 320;
+  font-variation-settings: 'wdth' 106;
   text-align: center;
   text-wrap: balance;
 }
 
 .about__lead em {
-  font-family: var(--font-display), sans-serif;
-  font-style: italic;
-  font-weight: 520;
-  font-variation-settings: 'wdth' 112;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: normal;
+  font-weight: 300;
+  font-variation-settings: 'opsz' 100;
+  font-size: 1.1em;
   color: var(--blue);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.005em;
   text-shadow: 0 0 32px rgba(82, 113, 255, 0.4);
 }
 
@@ -922,7 +1161,7 @@ html {
   padding: 4px 0;
   font-family: var(--font-mono), monospace;
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mute);
@@ -968,25 +1207,25 @@ html {
 }
 
 .work__t {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 650;
-  font-variation-settings: 'wdth' 78;
-  font-size: clamp(44px, 5.2vw, 96px);
-  line-height: 0.9;
-  letter-spacing: -0.03em;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 300;
+  font-variation-settings: 'wdth' 112;
+  font-size: clamp(44px, 5vw, 92px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
   transition: color 0.3s, font-variation-settings 0.6s var(--ease);
 }
 
 .work__name:hover .work__t {
   color: var(--blue);
-  font-variation-settings: 'wdth' 100;
+  font-variation-settings: 'wdth' 125;
 }
 
 @keyframes nameIn {
   from {
     opacity: 0;
     transform: translateY(14px);
-    font-variation-settings: 'wdth' 50;
+    font-variation-settings: 'wdth' 75;
   }
 }
 
@@ -1078,7 +1317,8 @@ html {
   animation: nameIn 0.8s var(--ease) both;
 }
 
-.no-gl.in-work .backdrop__epure {
+.no-gl.in-work .backdrop__epure,
+.no-gl.at-top .backdrop__epure {
   opacity: 0;
 }
 
@@ -1095,9 +1335,9 @@ html {
 
 .ui__title {
   margin-bottom: clamp(40px, 6vw, 96px);
-  font-family: var(--font-display), sans-serif;
-  font-weight: 640;
-  font-variation-settings: 'wdth' 76;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 300;
+  font-variation-settings: 'wdth' 112;
   font-size: clamp(52px, 8vw, 144px);
   line-height: 0.88;
   letter-spacing: -0.03em;
@@ -1115,9 +1355,9 @@ html {
   display: inline-flex;
   align-items: baseline;
   gap: 12px;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 620;
-  font-variation-settings: 'wdth' 80;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 340;
+  font-variation-settings: 'wdth' 108;
   font-size: clamp(32px, 3.4vw, 60px);
   line-height: 0.95;
   letter-spacing: -0.03em;
@@ -1155,9 +1395,9 @@ html {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 10px 22px;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 620;
-  font-variation-settings: 'wdth' 82;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 320;
+  font-variation-settings: 'wdth' 108;
   font-size: clamp(30px, 3.6vw, 60px);
   line-height: 1;
   letter-spacing: -0.025em;
@@ -1196,21 +1436,24 @@ html {
 }
 
 .ct__title {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 650;
-  font-variation-settings: 'wdth' 72;
-  font-size: clamp(52px, 10vw, 184px);
-  line-height: 0.86;
-  letter-spacing: -0.035em;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 300;
+  font-variation-settings: 'wdth' 110;
+  font-size: clamp(48px, 9vw, 168px);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
   max-width: 11ch;
 }
 
 .ct__title span {
   display: block;
   white-space: nowrap;
-  font-style: italic;
-  font-weight: 520;
-  font-variation-settings: 'wdth' 116;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: normal;
+  font-weight: 300;
+  font-variation-settings: 'opsz' 100;
+  font-size: 1.12em;
+  letter-spacing: -0.01em;
   color: var(--blue);
   text-shadow: 0 0 48px rgba(82, 113, 255, 0.45);
 }
@@ -1248,9 +1491,9 @@ html {
   display: flex;
   align-items: center;
   gap: clamp(12px, 2vw, 32px);
-  font-family: var(--font-display), sans-serif;
-  font-weight: 650;
-  font-variation-settings: 'wdth' 70;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 300;
+  font-variation-settings: 'wdth' 100;
   font-size: clamp(56px, 12.2vw, 236px);
   line-height: 0.82;
   letter-spacing: -0.045em;
@@ -1360,9 +1603,9 @@ html {
 
 .case__title {
   margin: 18px 0 20px;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 650;
-  font-variation-settings: 'wdth' 74;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 300;
+  font-variation-settings: 'wdth' 110;
   font-size: clamp(64px, 13vw, 248px);
   line-height: 0.84;
   letter-spacing: -0.04em;
@@ -1503,9 +1746,9 @@ html {
 }
 
 .case__next-title {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 650;
-  font-variation-settings: 'wdth' 74;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 300;
+  font-variation-settings: 'wdth' 110;
   font-size: clamp(56px, 10vw, 200px);
   line-height: 0.86;
   letter-spacing: -0.04em;
@@ -1541,7 +1784,7 @@ html {
   color: var(--ink);
   font-family: var(--font-mono), monospace;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1702,20 +1945,29 @@ html {
 
 @media (max-width: 720px) {
   .hero__ui {
-    padding-bottom: 28px;
+    padding-top: calc(var(--header) + 2vh);
+    padding-bottom: 22px;
+  }
+  .hero__portrait img {
+    height: 54svh;
+    bottom: 12svh;
+    transform: translateX(-44%);
   }
   .hero__title {
-    font-size: clamp(38px, 11.4vw, 64px);
+    /* « Des marques tracées » holds on one line, « à l’équerre. » goes to the next */
+    font-size: clamp(30px, 9.2vw, 58px);
   }
-  .hero__title .l1,
-  .hero__title .l2 {
-    font-variation-settings: 'wdth' 66;
+  .hero__title .hero__line {
+    font-variation-settings: 'wdth' 100;
   }
-  .hero__title .l3 {
-    font-variation-settings: 'wdth' 104;
+  .hero__kicker {
+    margin-top: 12px;
   }
-  .hero__down {
-    margin-top: 22px;
+  .seal {
+    right: 5vw;
+    top: auto;
+    bottom: 13svh;
+    width: 70px;
   }
   .work__cats {
     left: 0;

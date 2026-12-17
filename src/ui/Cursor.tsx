@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { finePointer, reducedMotion } from '@/lib/env'
-import { sound } from '@/lib/sound'
 
 /**
  * Follows the mouse over the work: a label on project cards ([data-cursor]),
@@ -19,6 +18,7 @@ export function Cursor() {
     const pos = { x: -200, y: -200, tx: -200, ty: -200, vx: 0 }
     let current: Element | null = null
     let raf = 0
+    let frame = 0
 
     const loop = () => {
       const k = still ? 1 : 0.2
@@ -29,6 +29,12 @@ export function Cursor() {
       const tilt = Math.max(-8, Math.min(8, pos.vx * 0.6))
       el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`
       el.style.setProperty('--tilt', `${tilt}deg`)
+      // what is under a still pointer changes too (the page scrolls, the plates of the orbit
+      // turn): look again a few times a second
+      if (++frame % 8 === 0 && pos.tx > -100) {
+        const under = document.elementFromPoint(pos.tx, pos.ty)
+        show(under?.closest?.('[data-cursor], [data-preview]') ?? null)
+      }
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
@@ -36,7 +42,9 @@ export function Cursor() {
     const move = (e: PointerEvent) => {
       pos.tx = e.clientX
       pos.ty = e.clientY
-      const t = (e.target as Element).closest?.('[data-cursor], [data-preview]') ?? null
+      show((e.target as Element).closest?.('[data-cursor], [data-preview]') ?? null)
+    }
+    function show(t: Element | null) {
       if (t === current) return
       current = t
       if (!t) {
@@ -48,7 +56,6 @@ export function Cursor() {
         img.current!.src = preview
         el.style.setProperty('--tone', t.getAttribute('data-tone') || '#ddd')
         el.className = 'cursor cursor--preview is-on'
-        sound.tick()
       } else {
         label.current!.textContent = t.getAttribute('data-cursor')
         el.className = 'cursor cursor--label is-on'

@@ -9,6 +9,7 @@ import { onTick } from '@/lib/scroll'
 import { progress, world } from './state'
 import { World } from './World'
 import { Column } from './Column'
+import { Orbit } from './Orbit'
 
 const HighTier = lazy(() => import('./HighTier'))
 const NIGHT = '#0b0b0c'
@@ -43,6 +44,7 @@ export default function Stage({ tier, reduced }: { tier: Tier; reduced: boolean 
       <Driver />
       <World tier={tier} reduced={reduced} />
       <Column tier={tier} reduced={reduced} />
+      <Orbit tier={tier} reduced={reduced} />
       {high && (
         <Suspense fallback={null}>
           <HighTier reduced={reduced} />
